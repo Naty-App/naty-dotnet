@@ -1,0 +1,51 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>8.0</LangVersion>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!-- NuGet Package Metadata -->
+  <PropertyGroup>
+    <PackageId>Naty.Core</PackageId>
+    <Title>Naty.Core — Official .NET SDK for the Naty Messaging Platform</Title>
+    <Version>1.0.0</Version>
+    <Authors>NatyApp</Authors>
+    <Company>NatyApp</Company>
+    <Product>Naty.Core</Product>
+    <Description>Official .NET SDK for the Naty platform. Provides a strongly-typed async client for sending messages, managing campaigns, contacts, tickets, webhooks, and more via the Naty REST API (V2 and V3).</Description>
+    <PackageTags>naty;whatsapp;messaging;campaigns;sms;sdk;api-client;contacts;tickets;webhooks</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/Naty-App/naty-dotnet</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/Naty-App/naty-dotnet</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageReleaseNotes>Initial public release of Naty.Core SDK with full V2 and V3 API support.</PackageReleaseNotes>
+    <Copyright>Copyright © 2026 NatyApp</Copyright>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Symbol package for source-level debugging -->
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <!-- Deterministic build for reproducibility -->
+    <Deterministic>true</Deterministic>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <PackageIcon>naty.png</PackageIcon>
+  </PropertyGroup>
+
+  <!-- Embed README into the NuGet package -->
+  <ItemGroup>
+    <None Include="..\..\naty.png">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.9" />
+    <PackageReference Include="System.Text.Json" Version="10.0.9" />
+  </ItemGroup>
+
+</Project>

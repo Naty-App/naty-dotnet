@@ -1,0 +1,83 @@
+name: Build, Test & Publish NuGet
+
+on:
+  push:
+    tags:
+      # Aceita tags SemVer com prefixo v, ex.: v1.0.0, v2.3.1-beta.1, v1.0.0-rc.2
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+-*'
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build-test-publish:
+    name: Build, Test & Publish
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.x'
+
+      - name: Extract version from tag
+        id: version
+        # Remove o prefixo 'v' da tag para obter a versão do pacote (ex.: v1.2.3 → 1.2.3)
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore dependencies
+        run: dotnet restore naty-dotnet.sln
+
+      - name: Build
+        run: >
+          dotnet build naty-dotnet.sln
+          --configuration Release
+          --no-restore
+          -p:Version=${{ steps.version.outputs.VERSION }}
+
+      - name: Test
+        run: >
+          dotnet test naty-dotnet.sln
+          --configuration Release
+          --no-build
+          --verbosity normal
+          --logger "trx;LogFileName=results.trx"
+          --collect:"XPlat Code Coverage"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: '**/TestResults/**'
+          retention-days: 7
+
+      - name: Pack
+        run: >
+          dotnet pack src/Naty.Core/Naty.Core.csproj
+          --configuration Release
+          --no-build
+          --output ./artifacts
+          -p:Version=${{ steps.version.outputs.VERSION }}
+          -p:PackageReleaseNotes="Release ${{ steps.version.outputs.VERSION }}"
+
+      - name: Publish to NuGet.org
+        run: >
+          dotnet nuget push ./artifacts/*.nupkg
+          --api-key ${{ secrets.NUGET_API_KEY }}
+          --source https://api.nuget.org/v3/index.json
+          --skip-duplicate
+
+      - name: Publish symbols (.snupkg) to NuGet.org
+        run: >
+          dotnet nuget push ./artifacts/*.snupkg
+          --api-key ${{ secrets.NUGET_API_KEY }}
+          --source https://api.nuget.org/v3/index.json
+          --skip-duplicate
