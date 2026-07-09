@@ -28,6 +28,9 @@ namespace Naty.Core.V2.Requests.CreateCampaign
         [JsonPropertyName("channelId")]
         public Guid? ChannelId { get; set; }
 
+        [JsonPropertyName("companyCode")]
+        public string CompanyCode { get; set; }
+
         [JsonPropertyName("globalBody")]
         public string GlobalBody { get; set; }
 

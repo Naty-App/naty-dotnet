@@ -11,6 +11,8 @@ namespace Naty.Core.Models
 
         public Guid? ChannelId { get; set; }
 
+        public string CompanyCode { get; set; }
+
         public string Name { get; set; }
 
         public Guid? QueueId { get; set; }

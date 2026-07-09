@@ -46,6 +46,7 @@ namespace Naty.Core.Services.V2
             {
                 WhatsappId = request.WhatsappId,
                 ChannelId = request.ChannelId,
+                CompanyCode = request.CompanyCode,
                 Name = request.Name,
                 QueueId = request.QueueId,
                 UserId = request.UserId,
@@ -212,6 +213,7 @@ namespace Naty.Core.Services.V2
             {
                 WhatsappId = request.WhatsappId,
                 ChannelId = request.ChannelId,
+                CompanyCode = request.CompanyCode,
                 Name = request.Name,
                 QueueId = request.QueueId,
                 UserId = request.UserId,
