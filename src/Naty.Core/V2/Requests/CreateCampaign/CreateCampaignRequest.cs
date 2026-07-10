@@ -29,7 +29,7 @@ namespace Naty.Core.V2.Requests.CreateCampaign
         public Guid? ChannelId { get; set; }
 
         [JsonPropertyName("companyCode")]
-        public string CompanyCode { get; set; }
+        public string? CompanyCode { get; set; }
 
         [JsonPropertyName("globalBody")]
         public string GlobalBody { get; set; }
