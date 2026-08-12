@@ -42,6 +42,7 @@ namespace Naty.Core.Models.V3
         public string Name { get; set; }
         public Guid? WhatsappId { get; set; }
         public Guid? ChannelId { get; set; }
+        public string? CompanyCode { get; set; }
         public Guid? QueueId { get; set; }
         public Guid? UserId { get; set; }
         public string TicketStatus { get; set; }

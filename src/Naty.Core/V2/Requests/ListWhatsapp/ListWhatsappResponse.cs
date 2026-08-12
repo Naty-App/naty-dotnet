@@ -17,5 +17,8 @@ namespace Naty.Core.V2.Requests.ListWhatsapp
         [JsonPropertyName("channelId")]
         public Guid? ChannelId { get; set; }
 
+        [JsonPropertyName("companyCode")]
+        public string? CompanyCode { get; set; }
+
     }
 }

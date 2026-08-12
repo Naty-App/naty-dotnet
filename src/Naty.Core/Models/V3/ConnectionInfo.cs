@@ -12,6 +12,7 @@ namespace Naty.Core.Models.V3
         public string Provider { get; set; }
         public bool IsDefault { get; set; }
         public Guid? ChannelId { get; set; }
+        public string? CompanyCode { get; set; }
         public int? Battery { get; set; }
         public bool? Plugged { get; set; }
         public DateTime CreatedAt { get; set; }
