@@ -17,5 +17,6 @@ namespace Naty.Core.Interfaces
         ICampaignServiceV3 Campaigns { get; }
         IWebhookService Webhooks { get; }
         IChatFlowService ChatFlow { get; }
+        IMetaTemplateService MetaTemplates { get; }
     }
 }

@@ -177,9 +177,22 @@ Accessed via `client.V3.*`.
 | `client.V3.Users` | `IUserServiceV3` | `ListAsync`, `GetAsync` |
 | `client.V3.Tags` | `ITagService` | `ListAsync`, `CreateAsync`, `UpdateAsync`, `DeleteAsync` |
 | `client.V3.Medias` | `IMediaService` | `UploadAsync`, `GetAsync`, `DeleteAsync` |
+| `client.V3.MetaTemplates` | `IMetaTemplateService` | `ListAsync`, `GetAsync`, `CreateAsync`, `UpdateAsync`, `DeleteAsync` |
 | `client.V3.Webhooks` | `IWebhookService` | `ListAsync`, `GetAsync`, `CreateAsync`, `UpdateAsync`, `DeleteAsync`, `TestAsync` |
 | `client.V3.ChatFlow` | `IChatFlowService` | `TriggerAsync` |
 | `client.V3.Usage` | `IUsageService` | `GetAsync` |
+
+### Inside Integration
+
+Accessed via `client.Inside`.
+
+| Method | Backend endpoint |
+|---|---|
+| `ListTemplatesAsync` | `POST /webhook/consultar-templates` |
+| `SendTemplateAsync` | `POST /webhook/enviarmensagem` |
+| `SendMessageAsync` | `POST /webhook/mensagens` |
+
+The Inside integration uses the external integration bearer token and sends requests as `multipart/form-data`.
 
 ---
 

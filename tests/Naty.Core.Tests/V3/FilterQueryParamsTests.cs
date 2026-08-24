@@ -121,5 +121,33 @@ namespace Naty.Core.Tests.V3
             result["sentFrom"].Should().Be("api");
             result["status"].Should().Be("CONCLUDED");
         }
+
+        [Fact]
+        public void MetaTemplateFilter_WithFields_ProducesCorrectDict()
+        {
+            // Arrange
+            var filter = new MetaTemplateFilter
+            {
+                ConnectionId = "connection-uuid",
+                Status = "APPROVED",
+                Category = "UTILITY",
+                Language = "pt_BR",
+                Search = "boas_vindas",
+                Page = 1,
+                Limit = 20
+            };
+
+            // Act
+            var result = filter.ToQueryParams();
+
+            // Assert
+            result["connectionId"].Should().Be("connection-uuid");
+            result["status"].Should().Be("APPROVED");
+            result["category"].Should().Be("UTILITY");
+            result["language"].Should().Be("pt_BR");
+            result["search"].Should().Be("boas_vindas");
+            result["page"].Should().Be("1");
+            result["limit"].Should().Be("20");
+        }
     }
 }
