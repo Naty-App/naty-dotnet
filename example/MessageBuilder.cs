@@ -5,7 +5,7 @@ namespace Naty.Example.Cli
 {
     public class MessageBuilder
     {
-        public static List<INatyMessage> BuildMessagesInteractively(string? defaultPhoneNumber = null)
+        public static List<INatyMessage> BuildMessagesInteractively(string defaultPhoneNumber = null)
         {
             var messages = new List<INatyMessage>();
 
@@ -51,7 +51,7 @@ namespace Naty.Example.Cli
             return (MessageType)(choice - 1);
         }
 
-        private static INatyMessage BuildTextMessage(string? defaultPhoneNumber)
+        private static INatyMessage BuildTextMessage(string defaultPhoneNumber)
         {
             var number = InputHelper.ReadString("Phone number", true, defaultPhoneNumber);
             var text = InputHelper.ReadString("Message text", true);
@@ -71,7 +71,7 @@ namespace Naty.Example.Cli
             return message;
         }
 
-        private static INatyMessage BuildImageMessage(string? defaultPhoneNumber)
+        private static INatyMessage BuildImageMessage(string defaultPhoneNumber)
         {
             var number = InputHelper.ReadString("Phone number", true, defaultPhoneNumber);
             var filePath = InputHelper.ReadFilePath("Image file path", mustExist: true);
@@ -91,7 +91,7 @@ namespace Naty.Example.Cli
             return message;
         }
 
-        private static INatyMessage BuildAudioMessage(string? defaultPhoneNumber)
+        private static INatyMessage BuildAudioMessage(string defaultPhoneNumber)
         {
             var number = InputHelper.ReadString("Phone number", true, defaultPhoneNumber);
             var filePath = InputHelper.ReadFilePath("Audio file path", mustExist: true);
@@ -103,7 +103,7 @@ namespace Naty.Example.Cli
             };
         }
 
-        private static INatyMessage BuildDocumentMessage(string? defaultPhoneNumber)
+        private static INatyMessage BuildDocumentMessage(string defaultPhoneNumber)
         {
             var number = InputHelper.ReadString("Phone number", true, defaultPhoneNumber);
             var filePath = InputHelper.ReadFilePath("Document file path", mustExist: true);

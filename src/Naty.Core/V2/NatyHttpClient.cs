@@ -34,6 +34,11 @@ namespace Naty.Core.V2
     {
         private readonly HttpClient _httpClient;
         private readonly ILogger<NatyHttpClient> _logger;
+        private readonly bool _ownsHttpClient = true;
+        private static readonly JsonSerializerOptions IgnoreNullOptions = new JsonSerializerOptions
+        {
+            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+        };
 
         public NatyHttpClient(Uri baseURL) : this(baseURL, string.Empty, null)
         {
@@ -54,6 +59,14 @@ namespace Naty.Core.V2
                 new AuthenticationHeaderValue("Bearer", jwtToken);
 
             _logger?.LogInformation("NatyHttpClient initialized with base URL: {BaseUrl}", baseURL);
+        }
+
+        /// <summary>Uses a caller-supplied <see cref="HttpClient"/> (e.g. from IHttpClientFactory). BaseAddress and Authorization must already be configured.</summary>
+        public NatyHttpClient(HttpClient httpClient, ILogger<NatyHttpClient> logger = null)
+        {
+            _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
+            _logger = logger;
+            _ownsHttpClient = false;
         }
 
         private void EnsureValidResponse(HttpResponseMessage response)
@@ -146,7 +159,7 @@ namespace Naty.Core.V2
 
         public async Task<Response<GetCampaignSummaryResponse[]>> GetCampaignSummaryAsync(Guid campaignId)
         {
-            var requestUri = "api/v2/campaigns/{campaingId}".Replace("{campaingId}", campaignId.ToString());
+            var requestUri = "api/v2/campaigns/{campaignId}".Replace("{campaignId}", campaignId.ToString());
             var request = new HttpRequestMessage(HttpMethod.Get, requestUri);
 
             try
@@ -248,8 +261,8 @@ namespace Naty.Core.V2
 
         public async Task<Response<StartCampaignResponse>> StartCampaignAsync(Guid campaignId)
         {
-            var requestUri = "api/v2/campaigns/{campaingId}/resume";
-            requestUri = requestUri.Replace("{campaingId}", campaignId.ToString());
+            var requestUri = "api/v2/campaigns/{campaignId}/resume";
+            requestUri = requestUri.Replace("{campaignId}", campaignId.ToString());
             var request = new HttpRequestMessage(new HttpMethod("PATCH"), requestUri);
 
             try
@@ -313,8 +326,8 @@ namespace Naty.Core.V2
 
         public async Task<Response<SuspendCampaignResponse>> SuspendCampaignAsync(Guid campaignId)
         {
-            var requestUri = "api/v2/campaigns/{campaingId}/suspend";
-            requestUri = requestUri.Replace("{campaingId}", campaignId.ToString());
+            var requestUri = "api/v2/campaigns/{campaignId}/suspend";
+            requestUri = requestUri.Replace("{campaignId}", campaignId.ToString());
             var request = new HttpRequestMessage(new HttpMethod("PATCH"), requestUri);
 
             try
@@ -422,9 +435,49 @@ namespace Naty.Core.V2
             }
         }
 
+        public async Task<Naty.Core.Models.LangchainConfigResponse> GetLangchainConfigAsync()
+        {
+            using (var request = new HttpRequestMessage(HttpMethod.Get, "api/v2/config"))
+            {
+                return await SendRawAsync<Naty.Core.Models.LangchainConfigResponse>(request);
+            }
+        }
+
+        public async Task<Naty.Core.Models.LangchainConfigResponse> UpdateLangchainConfigAsync(Naty.Core.Models.UpdateLangchainConfigRequest config)
+        {
+            using (var request = new HttpRequestMessage(HttpMethod.Put, "api/v2/config"))
+            {
+                request.Content = new StringContent(JsonSerializer.Serialize(config, IgnoreNullOptions), Encoding.UTF8, "application/json");
+                return await SendRawAsync<Naty.Core.Models.LangchainConfigResponse>(request);
+            }
+        }
+
+        private async Task<T> SendRawAsync<T>(HttpRequestMessage request) where T : class
+        {
+            try
+            {
+                using (var response = await SendRequestAsync(request))
+                {
+                    var body = await response.Content.ReadAsStringAsync();
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        throw new NatyHttpRequestException(
+                            $"[{request.Method.Method}] - {request.RequestUri}: HTTP {(int)response.StatusCode} {body}");
+                    }
+
+                    return string.IsNullOrWhiteSpace(body) ? null : JsonSerializer.Deserialize<T>(body);
+                }
+            }
+            catch (HttpRequestException httpEx) when (!(httpEx is NatyHttpRequestException))
+            {
+                throw new NatyHttpRequestException(request, httpEx);
+            }
+        }
+
         public void Dispose()
         {
-            _httpClient?.Dispose();
+            if (_ownsHttpClient)
+                _httpClient?.Dispose();
         }
     }
 }

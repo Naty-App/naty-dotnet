@@ -13,10 +13,10 @@ namespace Naty.Core.Services.Interfaces
         /// </summary>
         /// <param name="request">The campaign request containing details such as messages, scheduling, and target audience.</param>
         /// <returns>A task that represents the asynchronous operation. The task result contains the <see cref="CampaignResponse"/> with the campaign details and status.</returns>
-        /// <exception cref="MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
-        /// <exception cref="NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
-        /// <exception cref="SlowDownException">Thrown when the API requests are being made too quickly.</exception>
-        /// <exception cref="NatyValidationException">Thrown when the request validation fails.</exception>
+        /// <exception cref="Naty.Core.Exceptions.MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
+        /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
         Task<CampaignResponse> CreateAsync(CampaignRequest request);
 
         /// <summary>
@@ -25,10 +25,10 @@ namespace Naty.Core.Services.Interfaces
         /// <param name="request">The campaign request containing details such as messages, scheduling, and target audience.</param>
         /// <param name="options">Additional options for the campaign request, such as priority or custom settings.</param>
         /// <returns>A task that represents the asynchronous operation. The task result contains the <see cref="CampaignResponse"/> with the campaign details and status.</returns>
-        /// <exception cref="MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
-        /// <exception cref="NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
-        /// <exception cref="SlowDownException">Thrown when the API requests are being made too quickly.</exception>
-        /// <exception cref="NatyValidationException">Thrown when the request validation fails.</exception>
+        /// <exception cref="Naty.Core.Exceptions.MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
+        /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
         Task<CampaignResponse> CreateAsync(CampaignRequest request, CampaignRequestOptions options);
 
         /// <summary>
@@ -36,11 +36,11 @@ namespace Naty.Core.Services.Interfaces
         /// </summary>
         /// <param name="campaignId">The unique identifier of the campaign.</param>
         /// <returns>A task that represents the asynchronous operation. The task result contains an enumerable of <see cref="CampaignSummaryResponse"/> with the campaign summary details.</returns>
-        /// <exception cref="MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
-        /// <exception cref="NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
-        /// <exception cref="SlowDownException">Thrown when the API requests are being made too quickly.</exception>
-        /// <exception cref="NatyValidationException">Thrown when the request validation fails.</exception>
-        Task<IEnumerable<CampaignSummaryResponse>> GetSummaryAsync(Guid campaingId);
+        /// <exception cref="Naty.Core.Exceptions.MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
+        /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
+        Task<IEnumerable<CampaignSummaryResponse>> GetSummaryAsync(Guid campaignId);
 
         /// <summary>
         /// Retrieves a summary of the campaign corresponding to the provided campaign ID, with additional options for customization.
@@ -48,21 +48,21 @@ namespace Naty.Core.Services.Interfaces
         /// <param name="campaignId">The unique identifier of the campaign.</param>
         /// <param name="options">Additional options for the request, such as filtering or pagination.</param>
         /// <returns>A task that represents the asynchronous operation. The task result contains an enumerable of <see cref="CampaignSummaryResponse"/> with the campaign summary details.</returns>
-        /// <exception cref="MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
-        /// <exception cref="NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
-        /// <exception cref="SlowDownException">Thrown when the API requests are being made too quickly.</exception>
-        /// <exception cref="NatyValidationException">Thrown when the request validation fails.</exception>
-        Task<IEnumerable<CampaignSummaryResponse>> GetSummaryAsync(Guid campaingId, IRequestOptions options);
+        /// <exception cref="Naty.Core.Exceptions.MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
+        /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
+        Task<IEnumerable<CampaignSummaryResponse>> GetSummaryAsync(Guid campaignId, IRequestOptions options);
 
         /// <summary>
         /// Starts a campaign corresponding to the provided campaign ID.
         /// </summary>
         /// <param name="campaignId">The unique identifier of the campaign to be started.</param>
         /// <returns>A task that represents the asynchronous operation. The task result contains the <see cref="StartCampaignResponse"/> with the campaign start status.</returns>
-        /// <exception cref="MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
-        /// <exception cref="NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
-        /// <exception cref="SlowDownException">Thrown when the API requests are being made too quickly.</exception>
-        /// <exception cref="NatyValidationException">Thrown when the request validation fails.</exception>
+        /// <exception cref="Naty.Core.Exceptions.MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
+        /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
         Task<StartCampaignResponse> StartAsync(Guid campaignId);
 
         /// <summary>
@@ -71,21 +71,21 @@ namespace Naty.Core.Services.Interfaces
         /// <param name="campaignId">The unique identifier of the campaign to be started.</param>
         /// <param name="options">Additional options for the request, such as priority or custom settings.</param>
         /// <returns>A task that represents the asynchronous operation. The task result contains an enumerable of <see cref="CampaignSummaryResponse"/> with the campaign start status and details.</returns>
-        /// <exception cref="MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
-        /// <exception cref="NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
-        /// <exception cref="SlowDownException">Thrown when the API requests are being made too quickly.</exception>
-        /// <exception cref="NatyValidationException">Thrown when the request validation fails.</exception>
-        Task<StartCampaignResponse> StartAsync(Guid campaingId, IRequestOptions options);
+        /// <exception cref="Naty.Core.Exceptions.MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
+        /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
+        Task<StartCampaignResponse> StartAsync(Guid campaignId, IRequestOptions options);
 
         /// <summary>
         /// Suspends a campaign corresponding to the provided campaign ID.
         /// </summary>
         /// <param name="campaignId">The unique identifier of the campaign to be suspended.</param>
         /// <returns>A task that represents the asynchronous operation. The task result contains the <see cref="SuspendCampaignResponse"/> with the campaign suspension status.</returns>
-        /// <exception cref="MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
-        /// <exception cref="NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
-        /// <exception cref="SlowDownException">Thrown when the API requests are being made too quickly.</exception>
-        /// <exception cref="NatyValidationException">Thrown when the request validation fails.</exception>
+        /// <exception cref="Naty.Core.Exceptions.MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
+        /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
         Task<SuspendCampaignResponse> SuspendAsync(Guid campaignId);
 
         /// <summary>
@@ -94,21 +94,21 @@ namespace Naty.Core.Services.Interfaces
         /// <param name="campaignId">The unique identifier of the campaign to be suspended.</param>
         /// <param name="options">Additional options for the request, such as priority or custom settings.</param>
         /// <returns>A task that represents the asynchronous operation. The task result contains the <see cref="SuspendCampaignResponse"/> with the campaign suspension status and details.</returns>
-        /// <exception cref="MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
-        /// <exception cref="NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
-        /// <exception cref="SlowDownException">Thrown when the API requests are being made too quickly.</exception>
-        /// <exception cref="NatyValidationException">Thrown when the request validation fails.</exception>
-        Task<SuspendCampaignResponse> SuspendAsync(Guid campaingId, IRequestOptions options);
+        /// <exception cref="Naty.Core.Exceptions.MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
+        /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
+        Task<SuspendCampaignResponse> SuspendAsync(Guid campaignId, IRequestOptions options);
 
         /// <summary>
         /// Creates a new campaign with instant delivery based on the provided campaign request.
         /// </summary>
         /// <param name="request">The campaign request containing details such as messages, scheduling, and target audience.</param>
         /// <returns>A task that represents the asynchronous operation. The task result contains the <see cref="CampaignResponse"/> with the campaign details and status.</returns>
-        /// <exception cref="MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
-        /// <exception cref="NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
-        /// <exception cref="SlowDownException">Thrown when the API requests are being made too quickly.</exception>
-        /// <exception cref="NatyValidationException">Thrown when the request validation fails.</exception>
+        /// <exception cref="Naty.Core.Exceptions.MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
+        /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
         Task<CampaignResponse> CreateInstantlyAsync(CampaignRequest request);
 
         /// <summary>
@@ -117,10 +117,10 @@ namespace Naty.Core.Services.Interfaces
         /// <param name="request">The campaign request containing details such as messages, scheduling, and target audience.</param>
         /// <param name="options">Additional options for the campaign request, such as priority or custom settings.</param>
         /// <returns>A task that represents the asynchronous operation. The task result contains the <see cref="CampaignResponse"/> with the campaign details and status.</returns>
-        /// <exception cref="MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
-        /// <exception cref="NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
-        /// <exception cref="SlowDownException">Thrown when the API requests are being made too quickly.</exception>
-        /// <exception cref="NatyValidationException">Thrown when the request validation fails.</exception>
+        /// <exception cref="Naty.Core.Exceptions.MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
+        /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
         Task<CampaignResponse> CreateInstantlyAsync(CampaignRequest request, CampaignRequestOptions options);
 
         /// <summary>
@@ -128,10 +128,10 @@ namespace Naty.Core.Services.Interfaces
         /// </summary>
         /// <param name="campaignId">The unique identifier of the campaign to be deleted.</param>
         /// <returns>A task that represents the asynchronous operation. The task result contains the <see cref="DeleteCampaignResponse"/> with the campaign deletion status.</returns>
-        /// <exception cref="MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
-        /// <exception cref="NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
-        /// <exception cref="SlowDownException">Thrown when the API requests are being made too quickly.</exception>
-        /// <exception cref="NatyValidationException">Thrown when the request validation fails.</exception>
+        /// <exception cref="Naty.Core.Exceptions.MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
+        /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
         Task<DeleteCampaignResponse> DeleteAsync(Guid campaignId);
 
         /// <summary>
@@ -140,10 +140,10 @@ namespace Naty.Core.Services.Interfaces
         /// <param name="campaignId">The unique identifier of the campaign to be deleted.</param>
         /// <param name="options">Additional options for the request, such as priority or custom settings.</param>
         /// <returns>A task that represents the asynchronous operation. The task result contains the <see cref="DeleteCampaignResponse"/> with the campaign deletion status and details.</returns>
-        /// <exception cref="MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
-        /// <exception cref="NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
-        /// <exception cref="SlowDownException">Thrown when the API requests are being made too quickly.</exception>
-        /// <exception cref="NatyValidationException">Thrown when the request validation fails.</exception>
+        /// <exception cref="Naty.Core.Exceptions.MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
+        /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
         Task<DeleteCampaignResponse> DeleteAsync(Guid campaignId, IRequestOptions options);
     }
 }

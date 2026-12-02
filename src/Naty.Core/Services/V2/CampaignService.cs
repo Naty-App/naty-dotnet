@@ -24,7 +24,7 @@ namespace Naty.Core.Services.V2
         public CampaignService(
             INatyHttpClient client,
             INatySettings settings,
-            ILogger<ServiceBase>? logger) : base(client, settings, logger)
+            ILogger<ServiceBase> logger) : base(client, settings, logger)
         {
         }
 
@@ -112,16 +112,16 @@ namespace Naty.Core.Services.V2
         }
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<CampaignSummaryResponse>> GetSummaryAsync(Guid campaingId)
+        public async Task<IEnumerable<CampaignSummaryResponse>> GetSummaryAsync(Guid campaignId)
         {
-            return await GetSummaryAsync(campaingId, DefaultRequestOptions);
+            return await GetSummaryAsync(campaignId, DefaultRequestOptions);
         }
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<CampaignSummaryResponse>> GetSummaryAsync(Guid campaingId, IRequestOptions options)
+        public async Task<IEnumerable<CampaignSummaryResponse>> GetSummaryAsync(Guid campaignId, IRequestOptions options)
         {
             var result = await ExecuteRequest(_client.GetCampaignSummaryAsync,
-            campaingId,
+            campaignId,
             options);
 
             return result.Select(x => new CampaignSummaryResponse
@@ -181,10 +181,10 @@ namespace Naty.Core.Services.V2
         }
 
         /// <inheritdoc/>
-        public async Task<SuspendCampaignResponse> SuspendAsync(Guid campaingId, IRequestOptions options)
+        public async Task<SuspendCampaignResponse> SuspendAsync(Guid campaignId, IRequestOptions options)
         {
             var result = await ExecuteRequest(_client.SuspendCampaignAsync,
-                    campaingId,
+                    campaignId,
                     options);
 
             return new SuspendCampaignResponse

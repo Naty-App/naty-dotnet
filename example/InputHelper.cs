@@ -2,7 +2,7 @@ namespace Naty.Example.Cli
 {
     public static class InputHelper
     {
-        public static string ReadString(string prompt, bool required = true, string? defaultValue = null)
+        public static string ReadString(string prompt, bool required = true, string defaultValue = null)
         {
             while (true)
             {

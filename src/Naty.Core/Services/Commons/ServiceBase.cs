@@ -19,14 +19,14 @@ namespace Naty.Core.Services.Commons
     {
         protected readonly INatyHttpClient _client;
         protected readonly INatySettings _settings;
-        protected readonly ILogger<ServiceBase>? _logger;
+        protected readonly ILogger<ServiceBase> _logger;
 
         public ServiceBase(INatyHttpClient client, INatySettings settings)
             : this(client, settings, null)
         {
         }
 
-        public ServiceBase(INatyHttpClient client, INatySettings settings, ILogger<ServiceBase>? logger)
+        public ServiceBase(INatyHttpClient client, INatySettings settings, ILogger<ServiceBase> logger)
         {
             settings.EnsureValidSettings();
             _settings = settings;

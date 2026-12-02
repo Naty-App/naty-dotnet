@@ -92,6 +92,7 @@ namespace Naty.Core.Models.V3
         public string TagId { get; set; }
         public string ChannelId { get; set; }
         public bool? IsVerified { get; set; }
+        public bool? IsArchived { get; set; }
         public string OrderBy { get; set; }
         public string OrderDir { get; set; }
 
@@ -102,6 +103,7 @@ namespace Naty.Core.Models.V3
             if (!string.IsNullOrEmpty(TagId)) dict["tagId"] = TagId;
             if (!string.IsNullOrEmpty(ChannelId)) dict["channelId"] = ChannelId;
             if (IsVerified.HasValue) dict["isVerified"] = IsVerified.Value.ToString().ToLowerInvariant();
+            if (IsArchived.HasValue) dict["isArchived"] = IsArchived.Value.ToString().ToLowerInvariant();
             if (!string.IsNullOrEmpty(OrderBy)) dict["orderBy"] = OrderBy;
             if (!string.IsNullOrEmpty(OrderDir)) dict["orderDir"] = OrderDir;
             return dict;

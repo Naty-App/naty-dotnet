@@ -12,6 +12,8 @@ namespace Naty.Core.Models.V3
         public string Category { get; set; }
         public string Language { get; set; }
         public string Search { get; set; }
+        public string TicketId { get; set; }
+        public bool? Management { get; set; }
 
         public override Dictionary<string, string> ToQueryParams()
         {
@@ -21,6 +23,8 @@ namespace Naty.Core.Models.V3
             if (!string.IsNullOrEmpty(Category)) dict["category"] = Category;
             if (!string.IsNullOrEmpty(Language)) dict["language"] = Language;
             if (!string.IsNullOrEmpty(Search)) dict["search"] = Search;
+            if (!string.IsNullOrEmpty(TicketId)) dict["ticketId"] = TicketId;
+            if (Management.HasValue) dict["management"] = Management.Value ? "true" : "false";
             return dict;
         }
     }
@@ -29,6 +33,30 @@ namespace Naty.Core.Models.V3
     {
         [JsonPropertyName("connectionId")]
         public string ConnectionId { get; set; }
+
+        /// <summary>Creates the template on several connections at once (use instead of ConnectionId; see IMetaTemplateService.CreateBatchAsync).</summary>
+        [JsonPropertyName("connectionIds")]
+        public IEnumerable<string> ConnectionIds { get; set; }
+
+        /// <summary>standard, catalog, flows, call_permission, otp, order_details or order_status.</summary>
+        [JsonPropertyName("categoryFormat")]
+        public string CategoryFormat { get; set; }
+
+        /// <summary>ORDER_STATUS.</summary>
+        [JsonPropertyName("subCategory")]
+        public string SubCategory { get; set; }
+
+        [JsonPropertyName("orderDetailsButtonText")]
+        public string OrderDetailsButtonText { get; set; }
+
+        [JsonPropertyName("variableMappings")]
+        public Dictionary<string, object> VariableMappings { get; set; }
+
+        [JsonPropertyName("queues")]
+        public IEnumerable<object> Queues { get; set; }
+
+        [JsonPropertyName("queueUsers")]
+        public object QueueUsers { get; set; }
 
         [JsonPropertyName("name")]
         public string Name { get; set; }
@@ -120,6 +148,24 @@ namespace Naty.Core.Models.V3
         [JsonPropertyName("components")]
         public IEnumerable<MetaTemplateComponent> Components { get; set; }
 
+        [JsonPropertyName("categoryFormat")]
+        public string CategoryFormat { get; set; }
+
+        [JsonPropertyName("subCategory")]
+        public string SubCategory { get; set; }
+
+        [JsonPropertyName("orderDetailsButtonText")]
+        public string OrderDetailsButtonText { get; set; }
+
+        [JsonPropertyName("variableMappings")]
+        public Dictionary<string, object> VariableMappings { get; set; }
+
+        [JsonPropertyName("queues")]
+        public IEnumerable<object> Queues { get; set; }
+
+        [JsonPropertyName("queueUsers")]
+        public object QueueUsers { get; set; }
+
         [JsonPropertyName("raw")]
         public Dictionary<string, object> Raw { get; set; }
 
@@ -184,7 +230,13 @@ namespace Naty.Core.Models.V3
         public string QualityScore { get; set; }
         public IEnumerable<MetaTemplateComponent> Components { get; set; }
         public Dictionary<string, object> Raw { get; set; }
+        public Dictionary<string, object> VariableMappings { get; set; }
+        public string FastResponseId { get; set; }
+        public IEnumerable<string> Queues { get; set; }
+        public Dictionary<string, string> QueueUsers { get; set; }
         public bool IsActive { get; set; }
+        public string ParentTemplateId { get; set; }
+        public string DuplicatedFromTemplateId { get; set; }
         public string TemplateGroupId { get; set; }
         public int Version { get; set; }
         public string VersionLabel { get; set; }
@@ -231,5 +283,36 @@ namespace Naty.Core.Models.V3
         public IEnumerable<MetaTemplateInfo> Data { get; set; }
         public PaginationInfo Pagination { get; set; }
         public MetaTemplateListSyncSummary Sync { get; set; }
+    }
+}
+
+namespace Naty.Core.Models.V3
+{
+    /// <summary>Result of creating a template on several connections (<c>connectionIds</c>). HTTP 201 when all succeed, 207 otherwise.</summary>
+    public class MetaTemplateBatchResult
+    {
+        /// <summary>succeeded, partial or failed.</summary>
+        public string Status { get; set; }
+        public int Total { get; set; }
+        public int Succeeded { get; set; }
+        public int Failed { get; set; }
+        public IEnumerable<MetaTemplateBatchItem> Results { get; set; }
+    }
+
+    public class MetaTemplateBatchItem
+    {
+        public string ConnectionId { get; set; }
+        public string WabaId { get; set; }
+        public string Status { get; set; }
+        public bool? SharedWaba { get; set; }
+        public MetaTemplateInfo Template { get; set; }
+        public MetaTemplateBatchError Error { get; set; }
+    }
+
+    public class MetaTemplateBatchError
+    {
+        public string Code { get; set; }
+        public string Message { get; set; }
+        public int StatusCode { get; set; }
     }
 }

@@ -20,7 +20,7 @@ namespace Naty.Core.Services.V2
         public UserService(
             INatyHttpClient client,
             INatySettings settings,
-            ILogger<ServiceBase>? logger) : base(client, settings, logger)
+            ILogger<ServiceBase> logger) : base(client, settings, logger)
         {
         }
 

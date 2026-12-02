@@ -1,4 +1,5 @@
 using System;
+using System.Text.Json.Serialization;
 using System.Collections.Generic;
 
 namespace Naty.Core.Models.V3
@@ -13,6 +14,20 @@ namespace Naty.Core.Models.V3
         public Guid? DefaultChannelId { get; set; }
         public bool SkipBot { get; set; }
         public bool SkipFarewellMessage { get; set; }
+        public string WhatsappNumber { get; set; }
+        public string ProfilePicUrl { get; set; }
+        public bool IsVerified { get; set; }
+        public bool IsBlocked { get; set; }
+        public DateTime? BlockedUntil { get; set; }
+        public bool IsArchived { get; set; }
+        public bool IsGroup { get; set; }
+
+        /// <summary>Custom fields as returned by the API (<c>customFields</c>).</summary>
+        public IEnumerable<ContactCustomFieldValue> CustomFields { get; set; }
+
+        /// <summary>Never populated by the API; use <see cref="CustomFields"/>.</summary>
+        [Obsolete("The API returns 'customFields'. Use CustomFields instead.")]
+        [JsonIgnore]
         public IEnumerable<ContactExtraField> ExtraInfo { get; set; }
         public IEnumerable<ContactExtraField> ExternalCodes { get; set; }
         public IEnumerable<ContactTagRef> Tags { get; set; }
@@ -31,6 +46,12 @@ namespace Naty.Core.Models.V3
     {
         public string Name { get; set; }
         public string Value { get; set; }
+
+        /// <summary>Custom fields only: id of the field definition (alternative to <see cref="Name"/>).</summary>
+        public Guid? DefinitionId { get; set; }
+
+        /// <summary>Custom fields only: key of the field definition (alternative to <see cref="Name"/>).</summary>
+        public string Key { get; set; }
     }
 
     public class ContactRequest

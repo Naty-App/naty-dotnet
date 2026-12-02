@@ -4,11 +4,17 @@ namespace Naty.Core.Exceptions
 {
     public class MaxRequestPerHourException : Exception
     {
-        public MaxRequestPerHourException(string message, int limit, int remaining, DateTime reset) : base(message)
+        public MaxRequestPerHourException(string message, int limit, int remaining, DateTime reset)
+            : this(message, limit, remaining, reset, TimeSpan.Zero)
         {
-            Limit = limit;  
+        }
+
+        public MaxRequestPerHourException(string message, int limit, int remaining, DateTime reset, TimeSpan retryAfter) : base(message)
+        {
+            Limit = limit;
             Remaining = remaining;
             Reset = reset;
+            RetryAfter = retryAfter;
         }
 
         public int Limit { get; }
@@ -16,5 +22,8 @@ namespace Naty.Core.Exceptions
         public int Remaining { get; }
 
         public DateTime Reset { get; }
+
+        /// <summary>How long the server asked the client to wait before retrying (zero when unknown).</summary>
+        public TimeSpan RetryAfter { get; }
     }
 }

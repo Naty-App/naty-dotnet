@@ -18,7 +18,7 @@ namespace Naty.Core.Services
             ApiVersion apiVersion,
             INatyHttpClient client,
             INatySettings settings,
-            ILogger<ServiceBase>? logger = null)
+            ILogger<ServiceBase> logger = null)
         {
             switch (apiVersion)
             {
@@ -42,7 +42,7 @@ namespace Naty.Core.Services
         /// <inheritdoc/>
         public async Task<IEnumerable<QueueResponse>> ListAsync(IRequestOptions options)
         {
-            return await ListAsync(options);
+            return await _queueService.ListAsync(options);
         }
     }
 }

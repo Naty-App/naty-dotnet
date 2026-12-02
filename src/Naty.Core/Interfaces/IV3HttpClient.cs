@@ -18,5 +18,12 @@ namespace Naty.Core.Interfaces
         Task DeleteAsync(string path);
         Task<T> DeleteAsync<T>(string path) where T : class;
         Task<T> UploadAsync<T>(string path, IEnumerable<MediaUploadItem> items) where T : class;
+        Task<T> UploadAsync<T>(string path, string fieldName, IEnumerable<MediaUploadItem> items) where T : class;
+
+        // Endpoints that return the payload directly, without the standard { data } envelope.
+        Task<T> GetRawAsync<T>(string path, Dictionary<string, string> queryParams) where T : class;
+        Task<T> PostRawAsync<TBody, T>(string path, TBody body) where T : class;
+        Task<T> PutRawAsync<TBody, T>(string path, TBody body) where T : class;
+        Task<T> PatchRawAsync<TBody, T>(string path, TBody body) where T : class;
     }
 }

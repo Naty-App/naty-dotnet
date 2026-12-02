@@ -9,6 +9,9 @@ namespace Naty.Core.Models.V3
         public string Endpoint { get; set; }
         public IEnumerable<string> Triggers { get; set; }
         public bool IsActive { get; set; }
+        /// <summary>Masked as "***" by the API when a secret is configured.</summary>
+        public string Secret { get; set; }
+        public DateTime? UpdatedAt { get; set; }
         public DateTime CreatedAt { get; set; }
     }
 

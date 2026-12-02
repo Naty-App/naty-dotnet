@@ -17,7 +17,7 @@ namespace Naty.Core.Services
             ApiVersion apiVersion,
             INatyHttpClient client,
             INatySettings settings,
-            ILogger<ServiceBase>? logger = null)
+            ILogger<ServiceBase> logger = null)
         {
             switch (apiVersion)
             {

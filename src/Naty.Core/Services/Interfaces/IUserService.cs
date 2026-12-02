@@ -12,10 +12,10 @@ namespace Naty.Core.Services.Interfaces
         /// Lists all users associated with the company.
         /// </summary>
         /// <returns>A task that represents the asynchronous operation. The task result contains an enumerable of <see cref="UserInfo"/> with the user details.</returns>
-        /// <exception cref="MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
-        /// <exception cref="NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
-        /// <exception cref="SlowDownException">Thrown when the API requests are being made too quickly.</exception>
-        /// <exception cref="NatyValidationException">Thrown when the request validation fails.</exception>
+        /// <exception cref="Naty.Core.Exceptions.MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
+        /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
         Task<IEnumerable<UserInfo>> ListAsync();
 
         /// <summary>
@@ -23,10 +23,10 @@ namespace Naty.Core.Services.Interfaces
         /// </summary>
         /// <param name="options">Additional options for the request, such as filtering or pagination.</param>
         /// <returns>A task that represents the asynchronous operation. The task result contains an enumerable of <see cref="UserInfo"/> with the user details.</returns>
-        /// <exception cref="MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
-        /// <exception cref="NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
-        /// <exception cref="SlowDownException">Thrown when the API requests are being made too quickly.</exception>
-        /// <exception cref="NatyValidationException">Thrown when the request validation fails.</exception>
+        /// <exception cref="Naty.Core.Exceptions.MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
+        /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
         Task<IEnumerable<UserInfo>> ListAsync(IRequestOptions options);        
     }
 }

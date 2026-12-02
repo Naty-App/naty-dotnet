@@ -37,6 +37,7 @@ namespace Naty.Core.Models.V3
         public const string Document = "document";
         public const string Video = "video";
         public const string Audio = "audio";
+        public const string Sticker = "sticker";
     }
 
     public static class WebhookTrigger

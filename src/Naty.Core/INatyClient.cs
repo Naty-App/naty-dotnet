@@ -54,6 +54,11 @@ namespace Naty.Core
         IWhatsappService WhatsappService { get; }
 
         /// <summary>
+        /// Provides access to the company AI (Langchain) configuration (API v2 <c>/config</c>).
+        /// </summary>
+        ILangchainConfigService LangchainConfigService { get; }
+
+        /// <summary>
         /// Provides access to all API v3 operations.
         /// </summary>
         INatyClientV3 V3 { get; }

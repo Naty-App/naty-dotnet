@@ -125,7 +125,7 @@ Instantiate `NatySettings` and pass it to the `NatyClient` constructor.
 |---|---|---|---|
 | `BaseUrl` | `string` | — | **Required.** Absolute URL of the Naty API (e.g. `https://api.naty.app`). |
 | `JwtToken` | `string` | — | **Required.** Bearer token for API authentication. |
-| `Retry` | `int` | `1` | Number of retry attempts on transient failures. |
+| `Retry` | `int` | `1` | Retry attempts. V2: on `SlowDown` responses. V3: on HTTP 429, waiting for the server's `X-Rate-Limit-Retry-After` (up to 60 s; longer waits throw immediately). Uploads are never retried. |
 | `MinMsgInterval` | `int` (ms) | `3000` | Minimum random delay between messages in a bulk send (milliseconds). |
 | `MaxMsgInterval` | `int` (ms) | `9000` | Maximum random delay between messages in a bulk send (milliseconds). Must be greater than `MinMsgInterval`. |
 
@@ -158,6 +158,7 @@ Accessed via the top-level `INatyClient` properties.
 | `client.QueueService` | `IQueueService` | `ListAsync` |
 | `client.UserService` | `IUserService` | `ListAsync` |
 | `client.WhatsappService` | `IWhatsappService` | `ListAsync`, `StartConnectionAsync` |
+| `client.LangchainConfigService` | `ILangchainConfigService` | `GetAsync`, `UpdateAsync` (AI config, `/api/v2/config`) |
 
 Every method has an overload that accepts `IRequestOptions` for per-call customization (e.g. custom timeout or headers).
 
@@ -167,20 +168,22 @@ Accessed via `client.V3.*`.
 
 | Property | Interface | Key Methods |
 |---|---|---|
-| `client.V3.Messages` | `IMessageServiceV3` | `SendAsync` |
+| `client.V3.Messages` | `IMessageServiceV3` | `SendAsync`, `GetAsync` |
 | `client.V3.Campaigns` | `ICampaignServiceV3` | `ListAsync`, `GetAsync`, `CreateAsync`, `CreateInstantAsync`, `SuspendAsync`, `ResumeAsync`, `DeleteAsync` |
 | `client.V3.Tickets` | `ITicketService` | `ListAsync`, `GetAsync`, `CreateAsync`, `PatchAsync`, `ListMessagesAsync` |
-| `client.V3.Contacts` | `IContactService` | `ListAsync`, `GetAsync`, `CreateAsync`, `UpdateAsync`, `PatchAsync`, `DeleteAsync` |
+| `client.V3.Contacts` | `IContactService` | `ListAsync`, `GetAsync`, `CreateAsync`, `UpdateAsync`, `PatchAsync`, `DeleteAsync`, `BlockAsync`, `UnblockAsync`, `ArchiveAsync`, `UnarchiveAsync`, `ListAttachmentsAsync`, `UploadAttachmentsAsync`, `DeleteAttachmentAsync` |
+| `client.V3.ContactCustomFields` | `IContactCustomFieldService` | Groups and definitions: `List`, `Create`, `Update`, `Reorder`, `Delete` |
 | `client.V3.Connections` | `IConnectionService` | `ListAsync`, `GetAsync`, `RestartAsync` |
 | `client.V3.Channels` | `IChannelServiceV3` | `ListAsync`, `GetAsync` |
 | `client.V3.Queues` | `IQueueServiceV3` | `ListAsync`, `GetAsync` |
-| `client.V3.Users` | `IUserServiceV3` | `ListAsync`, `GetAsync` |
+| `client.V3.Users` | `IUserServiceV3` | `ListAsync`, `GetAsync`, `ActivateAsync`, `DeactivateAsync`, `DeleteAsync` |
 | `client.V3.Tags` | `ITagService` | `ListAsync`, `CreateAsync`, `UpdateAsync`, `DeleteAsync` |
 | `client.V3.Medias` | `IMediaService` | `UploadAsync`, `GetAsync`, `DeleteAsync` |
 | `client.V3.MetaTemplates` | `IMetaTemplateService` | `ListAsync`, `GetAsync`, `CreateAsync`, `UpdateAsync`, `DeleteAsync` |
 | `client.V3.Webhooks` | `IWebhookService` | `ListAsync`, `GetAsync`, `CreateAsync`, `UpdateAsync`, `DeleteAsync`, `TestAsync` |
 | `client.V3.ChatFlow` | `IChatFlowService` | `TriggerAsync` |
 | `client.V3.Usage` | `IUsageService` | `GetAsync` |
+| `client.V3.GetHealthAsync()` | `INatyClientV3` | Checks API reachability and token (`GET /api/v3`) |
 
 ### Inside Integration
 
@@ -200,7 +203,7 @@ The Inside integration uses the external integration bearer token and sends requ
 
 | Exception | When thrown |
 |---|---|
-| `MaxRequestPerHourException` | Hourly API rate limit exceeded. Contains `Limit`, `Remaining`, and `Reset` (UTC `DateTime`). |
+| `MaxRequestPerHourException` | API rate limit exceeded. Contains `Limit`, `Remaining`, `Reset` (UTC `DateTime`) and `RetryAfter` (V3). |
 | `NatyApiV3Exception` | V3 API returned an error response. Contains `StatusCode`, `RequestId`, and `ApiMessage`. |
 
 ```csharp
