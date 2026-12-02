@@ -6,7 +6,7 @@ using Naty.Core.Models.V3;
 
 namespace Naty.Example.Cli
 {
-    public class MenuManager
+    public partial class MenuManager
     {
         private readonly INatyClient _natyClient;
         private readonly TestDataBuilder _dataBuilder;
@@ -59,6 +59,10 @@ namespace Naty.Example.Cli
                             await ShowV3MenuAsync();
                             break;
 
+                        case ConsoleKey.D8 or ConsoleKey.NumPad8:
+                            await ShowLangchainConfigMenuAsync();
+                            break;
+
                         case ConsoleKey.Escape:
                             ConsoleHelper.WriteSuccess("Exiting the application. Goodbye!");
                             break;
@@ -97,6 +101,7 @@ namespace Naty.Example.Cli
             Console.WriteLine("  5. Channel Operations");
             Console.WriteLine("  6. User Operations");
             Console.WriteLine("  7. API V3 Operations");
+            Console.WriteLine("  8. AI configuration (V2 Langchain)");
             Console.WriteLine();
             Console.WriteLine("  ESC. Exit");
             Console.WriteLine();
@@ -801,6 +806,8 @@ namespace Naty.Example.Cli
                         case ConsoleKey.B: await ShowV3WebhooksMenuAsync(); break;
                         case ConsoleKey.C: await ShowV3ChatFlowMenuAsync(); break;
                         case ConsoleKey.D: await V3GetUsageAsync(); break;
+                        case ConsoleKey.E: await ShowV3MetaTemplatesMenuAsync(); break;
+                        case ConsoleKey.F: await V3HealthAsync(); break;
                         case ConsoleKey.Escape: return;
                         default:
                             ConsoleHelper.WriteError("Invalid option");
@@ -833,6 +840,8 @@ namespace Naty.Example.Cli
             Console.WriteLine("  B. Webhooks");
             Console.WriteLine("  C. ChatFlow");
             Console.WriteLine("  D. Usage");
+            Console.WriteLine("  E. Meta templates");
+            Console.WriteLine("  F. Health check");
             Console.WriteLine();
             Console.WriteLine("  ESC. Back to Main Menu");
             Console.WriteLine();
@@ -1022,6 +1031,9 @@ namespace Naty.Example.Cli
                 ConsoleHelper.WriteHeader("V3 › Users");
                 Console.WriteLine("  1. List");
                 Console.WriteLine("  2. Get by ID");
+                Console.WriteLine("  3. Activate");
+                Console.WriteLine("  4. Deactivate");
+                Console.WriteLine("  5. Delete (async)");
                 Console.WriteLine();
                 Console.WriteLine("  ESC. Back");
                 Console.WriteLine();
@@ -1031,6 +1043,9 @@ namespace Naty.Example.Cli
                 {
                     case ConsoleKey.D1 or ConsoleKey.NumPad1: await V3ListUsersAsync(); break;
                     case ConsoleKey.D2 or ConsoleKey.NumPad2: await V3GetUserAsync(); break;
+                    case ConsoleKey.D3 or ConsoleKey.NumPad3: await V3ActivateUserAsync(); break;
+                    case ConsoleKey.D4 or ConsoleKey.NumPad4: await V3DeactivateUserAsync(); break;
+                    case ConsoleKey.D5 or ConsoleKey.NumPad5: await V3DeleteUserAsync(); break;
                     case ConsoleKey.Escape: return;
                 }
             } while (true);
@@ -1180,6 +1195,12 @@ namespace Naty.Example.Cli
                 Console.WriteLine("  4. Update (full)");
                 Console.WriteLine("  5. Patch (partial)");
                 Console.WriteLine("  6. Delete");
+                Console.WriteLine("  7. Block");
+                Console.WriteLine("  8. Unblock");
+                Console.WriteLine("  9. Archive");
+                Console.WriteLine("  A. Unarchive");
+                Console.WriteLine("  B. Attachments");
+                Console.WriteLine("  C. Custom fields (groups and definitions)");
                 Console.WriteLine();
                 Console.WriteLine("  ESC. Back");
                 Console.WriteLine();
@@ -1188,6 +1209,12 @@ namespace Naty.Example.Cli
                 switch (key)
                 {
                     case ConsoleKey.D1 or ConsoleKey.NumPad1: await V3ListContactsAsync(); break;
+                    case ConsoleKey.D7 or ConsoleKey.NumPad7: await V3ContactStateAsync("Block"); break;
+                    case ConsoleKey.D8 or ConsoleKey.NumPad8: await V3ContactStateAsync("Unblock"); break;
+                    case ConsoleKey.D9 or ConsoleKey.NumPad9: await V3ContactStateAsync("Archive"); break;
+                    case ConsoleKey.A: await V3ContactStateAsync("Unarchive"); break;
+                    case ConsoleKey.B: await ShowV3ContactAttachmentsMenuAsync(); break;
+                    case ConsoleKey.C: await ShowV3CustomFieldsMenuAsync(); break;
                     case ConsoleKey.D2 or ConsoleKey.NumPad2: await V3GetContactAsync(); break;
                     case ConsoleKey.D3 or ConsoleKey.NumPad3: await V3CreateContactAsync(); break;
                     case ConsoleKey.D4 or ConsoleKey.NumPad4: await V3UpdateContactAsync(); break;
@@ -1436,6 +1463,7 @@ namespace Naty.Example.Cli
                 Console.WriteLine("  1. Send message to ticket");
                 Console.WriteLine("  2. Send media message to ticket");
                 Console.WriteLine("  3. Add internal note to ticket");
+                Console.WriteLine("  4. Get message by ID");
                 Console.WriteLine();
                 Console.WriteLine("  ESC. Back");
                 Console.WriteLine();
@@ -1446,6 +1474,7 @@ namespace Naty.Example.Cli
                     case ConsoleKey.D1 or ConsoleKey.NumPad1: await V3SendTextMessageAsync(); break;
                     case ConsoleKey.D2 or ConsoleKey.NumPad2: await V3SendMediaMessageAsync(); break;
                     case ConsoleKey.D3 or ConsoleKey.NumPad3: await V3AddNoteAsync(); break;
+                    case ConsoleKey.D4 or ConsoleKey.NumPad4: await V3GetMessageAsync(); break;
                     case ConsoleKey.Escape: return;
                 }
             } while (true);
