@@ -20,6 +20,7 @@ namespace Naty.Core.V3
         public ICampaignServiceV3 Campaigns { get; }
         public IWebhookService Webhooks { get; }
         public IChatFlowService ChatFlow { get; }
+        public IMetaTemplateService MetaTemplates { get; }
 
         public NatyClientV3(IV3HttpClient client) : this(client, null)
         {
@@ -40,6 +41,7 @@ namespace Naty.Core.V3
             Campaigns = new CampaignServiceV3(client, serviceLogger);
             Webhooks = new WebhookService(client, serviceLogger);
             ChatFlow = new ChatFlowService(client, serviceLogger);
+            MetaTemplates = new MetaTemplateService(client, serviceLogger);
         }
     }
 }

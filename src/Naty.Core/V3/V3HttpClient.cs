@@ -52,6 +52,14 @@ namespace Naty.Core.V3
             return envelope.Data;
         }
 
+        public async Task<TEnvelope> GetEnvelopeAsync<TEnvelope>(string path, Dictionary<string, string> queryParams) where TEnvelope : class
+        {
+            var uri = BuildUri(path, queryParams);
+            var request = new HttpRequestMessage(HttpMethod.Get, uri);
+            var response = await SendAsync(request);
+            return await DeserializeAsync<TEnvelope>(response);
+        }
+
         public async Task<PaginatedResult<T>> GetPagedAsync<T>(string path, Dictionary<string, string> queryParams) where T : class
         {
             var uri = BuildUri(path, queryParams);
@@ -72,10 +80,16 @@ namespace Naty.Core.V3
 
         public async Task<T> PostAsync<TBody, T>(string path, TBody body) where T : class
         {
+            return await PostAsync<TBody, T>(path, body, null);
+        }
+
+        public async Task<T> PostAsync<TBody, T>(string path, TBody body, Dictionary<string, string> headers) where T : class
+        {
             var request = new HttpRequestMessage(HttpMethod.Post, path)
             {
                 Content = SerializeBody(body)
             };
+            ApplyHeaders(request, headers);
             var response = await SendAsync(request);
             var envelope = await DeserializeAsync<V3DataResponse<T>>(response);
             return envelope.Data;
@@ -127,6 +141,14 @@ namespace Naty.Core.V3
             await SendAsync(request);
         }
 
+        public async Task<T> DeleteAsync<T>(string path) where T : class
+        {
+            var request = new HttpRequestMessage(HttpMethod.Delete, path);
+            var response = await SendAsync(request);
+            var envelope = await DeserializeAsync<V3DataResponse<T>>(response);
+            return envelope.Data;
+        }
+
         public async Task<T> UploadAsync<T>(string path, IEnumerable<MediaUploadItem> items) where T : class
         {
             var request = new HttpRequestMessage(HttpMethod.Post, path);
@@ -168,6 +190,18 @@ namespace Naty.Core.V3
                 JsonSerializer.Serialize(body, SerializeOptions),
                 Encoding.UTF8,
                 "application/json");
+        }
+
+        private static void ApplyHeaders(HttpRequestMessage request, Dictionary<string, string> headers)
+        {
+            if (headers == null)
+                return;
+
+            foreach (var header in headers)
+            {
+                if (!string.IsNullOrEmpty(header.Key) && header.Value != null)
+                    request.Headers.TryAddWithoutValidation(header.Key, header.Value);
+            }
         }
 
         private async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request)

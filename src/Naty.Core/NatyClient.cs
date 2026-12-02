@@ -5,6 +5,7 @@ using Naty.Core.Interfaces;
 using Naty.Core.Models;
 using Naty.Core.Services;
 using Naty.Core.Services.Commons;
+using Naty.Core.Services.Inside;
 using Naty.Core.Services.Interfaces;
 using Naty.Core.V3;
 using Naty.Core.V2;
@@ -52,6 +53,11 @@ namespace Naty.Core
                 loggerFactory?.CreateLogger<V3HttpClient>());
             var v3ServiceLogger = loggerFactory?.CreateLogger<Services.V3.V3ServiceBase>();
             V3 = new NatyClientV3(v3HttpClient, v3ServiceLogger);
+
+            Inside = new InsideIntegrationService(
+                new Uri(_settings.BaseUrl),
+                _settings.JwtToken,
+                loggerFactory?.CreateLogger<InsideIntegrationService>());
         }
 
 
@@ -75,5 +81,8 @@ namespace Naty.Core
 
         /// <inheritdoc/>
         public INatyClientV3 V3 { get; }
+
+        /// <inheritdoc/>
+        public IInsideIntegrationService Inside { get; }
     }
 }

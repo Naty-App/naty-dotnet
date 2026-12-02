@@ -57,5 +57,10 @@ namespace Naty.Core
         /// Provides access to all API v3 operations.
         /// </summary>
         INatyClientV3 V3 { get; }
+
+        /// <summary>
+        /// Provides access to the Inside external integration webhook protocol.
+        /// </summary>
+        IInsideIntegrationService Inside { get; }
     }
 }
