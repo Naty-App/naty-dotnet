@@ -159,7 +159,7 @@ namespace Naty.Core.V2
 
         public async Task<Response<GetCampaignSummaryResponse[]>> GetCampaignSummaryAsync(Guid campaignId)
         {
-            var requestUri = "api/v2/campaigns/{campaingId}".Replace("{campaingId}", campaignId.ToString());
+            var requestUri = "api/v2/campaigns/{campaignId}".Replace("{campaignId}", campaignId.ToString());
             var request = new HttpRequestMessage(HttpMethod.Get, requestUri);
 
             try
@@ -261,8 +261,8 @@ namespace Naty.Core.V2
 
         public async Task<Response<StartCampaignResponse>> StartCampaignAsync(Guid campaignId)
         {
-            var requestUri = "api/v2/campaigns/{campaingId}/resume";
-            requestUri = requestUri.Replace("{campaingId}", campaignId.ToString());
+            var requestUri = "api/v2/campaigns/{campaignId}/resume";
+            requestUri = requestUri.Replace("{campaignId}", campaignId.ToString());
             var request = new HttpRequestMessage(new HttpMethod("PATCH"), requestUri);
 
             try
@@ -326,8 +326,8 @@ namespace Naty.Core.V2
 
         public async Task<Response<SuspendCampaignResponse>> SuspendCampaignAsync(Guid campaignId)
         {
-            var requestUri = "api/v2/campaigns/{campaingId}/suspend";
-            requestUri = requestUri.Replace("{campaingId}", campaignId.ToString());
+            var requestUri = "api/v2/campaigns/{campaignId}/suspend";
+            requestUri = requestUri.Replace("{campaignId}", campaignId.ToString());
             var request = new HttpRequestMessage(new HttpMethod("PATCH"), requestUri);
 
             try

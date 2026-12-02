@@ -51,7 +51,7 @@ namespace Naty.Core.Tests.V3.Services
                 MediaKey = "file123.jpg",
                 MediaType = MediaTypeV3.Image
             };
-            var expected = new MessageInfoV3 { Id = Guid.NewGuid(), MediaKey = "file123.jpg" };
+            var expected = new MessageInfoV3 { Id = Guid.NewGuid(), MediaUrl = "https://files/file123.jpg" };
             _mockClient
                 .Setup(c => c.PostAsync<SendMessageRequestV3, MessageInfoV3>("api/v3/messages", request))
                 .ReturnsAsync(expected);
@@ -60,7 +60,7 @@ namespace Naty.Core.Tests.V3.Services
             var result = await _sut.SendAsync(request);
 
             // Assert
-            result.MediaKey.Should().Be("file123.jpg");
+            result.MediaUrl.Should().EndWith("file123.jpg");
         }
 
         [Fact]

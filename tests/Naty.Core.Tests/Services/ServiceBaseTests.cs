@@ -21,7 +21,7 @@ namespace Naty.Core.Tests.Services
             {
             }
 
-            public TestServiceBase(INatyHttpClient client, INatySettings settings, ILogger<ServiceBase>? logger)
+            public TestServiceBase(INatyHttpClient client, INatySettings settings, ILogger<ServiceBase> logger)
                 : base(client, settings, logger)
             {
             }

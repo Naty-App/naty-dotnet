@@ -13,10 +13,10 @@ namespace Naty.Core.Services.Interfaces
         /// </summary>
         /// <param name="request">The message request containing details such as recipient, content, and scheduling options.</param>
         /// <returns>A task that represents the asynchronous operation. The task result contains an enumerable of <see cref="MessageResponse"/> with the status and details of the sent message(s).</returns>
-        /// <exception cref="MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
-        /// <exception cref="NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
-        /// <exception cref="SlowDownException">Thrown when the API requests are being made too quickly.</exception>
-        /// <exception cref="NatyValidationException">Thrown when the request validation fails.</exception>
+        /// <exception cref="Naty.Core.Exceptions.MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
+        /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
         Task<IEnumerable<MessageResponse>> SendAsync(MessageRequest request);
 
         /// <summary>
@@ -25,10 +25,10 @@ namespace Naty.Core.Services.Interfaces
         /// <param name="request">The message request containing details such as recipient, content, and scheduling options.</param>
         /// <param name="options">Additional options for the request, such as priority or custom settings.</param>
         /// <returns>A task that represents the asynchronous operation. The task result contains an enumerable of <see cref="MessageResponse"/> with the status and details of the sent message(s).</returns>
-        /// <exception cref="MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
-        /// <exception cref="NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
-        /// <exception cref="SlowDownException">Thrown when the API requests are being made too quickly.</exception>
-        /// <exception cref="NatyValidationException">Thrown when the request validation fails.</exception>
+        /// <exception cref="Naty.Core.Exceptions.MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
+        /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
         Task<IEnumerable<MessageResponse>> SendAsync(MessageRequest request, IRequestOptions options);
 
         /// <summary>
@@ -36,10 +36,10 @@ namespace Naty.Core.Services.Interfaces
         /// </summary>
         /// <param name="request">A collection of message requests to be sent.</param>
         /// <returns>A task that represents the asynchronous operation. The task result contains an enumerable of <see cref="MessagesResponse"/> with the status and details of the sent messages.</returns>
-        /// <exception cref="MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
-        /// <exception cref="NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
-        /// <exception cref="SlowDownException">Thrown when the API requests are being made too quickly.</exception>
-        /// <exception cref="NatyValidationException">Thrown when the request validation fails.</exception>
+        /// <exception cref="Naty.Core.Exceptions.MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
+        /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
         Task<IEnumerable<MessagesResponse>> BulkSendAsync(IEnumerable<MessageRequest> request);
 
         /// <summary>
@@ -48,10 +48,10 @@ namespace Naty.Core.Services.Interfaces
         /// <param name="request">A collection of message requests to be sent.</param>
         /// <param name="options">Additional options for the request, such as priority or custom settings.</param>
         /// <returns>A task that represents the asynchronous operation. The task result contains an enumerable of <see cref="MessagesResponse"/> with the status and details of the sent messages.</returns>
-        /// <exception cref="MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
-        /// <exception cref="NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
-        /// <exception cref="SlowDownException">Thrown when the API requests are being made too quickly.</exception>
-        /// <exception cref="NatyValidationException">Thrown when the request validation fails.</exception>
+        /// <exception cref="Naty.Core.Exceptions.MaxRequestPerHourException">Thrown when the maximum number of requests per hour is exceeded.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
+        /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
+        /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
         Task<IEnumerable<MessagesResponse>> BulkSendAsync(IEnumerable<MessageRequest> request, IRequestOptions options);
     }
 }

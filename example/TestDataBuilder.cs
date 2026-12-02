@@ -138,14 +138,14 @@ namespace Naty.Example.Cli
             return InputHelper.ReadGuid("Campaign ID");
         }
 
-        private string? GetDefaultPhoneNumber()
+        private string GetDefaultPhoneNumber()
         {
             return string.IsNullOrWhiteSpace(_settings.TestDefaults.TestPhoneNumber)
                 ? null
                 : _settings.TestDefaults.TestPhoneNumber;
         }
 
-        private static Guid? TryParseGuid(string? value)
+        private static Guid? TryParseGuid(string value)
         {
             if (string.IsNullOrWhiteSpace(value))
                 return null;

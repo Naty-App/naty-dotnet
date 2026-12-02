@@ -22,7 +22,7 @@ namespace Naty.Core.Services.V2
         public ChannelService(
             INatyHttpClient client,
             INatySettings settings,
-            ILogger<ServiceBase>? logger) : base(client, settings, logger)
+            ILogger<ServiceBase> logger) : base(client, settings, logger)
         {
         }
 

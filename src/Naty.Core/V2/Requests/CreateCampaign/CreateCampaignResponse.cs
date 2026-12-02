@@ -8,7 +8,7 @@ namespace Naty.Core.V2.Requests.CreateCampaign
         [JsonPropertyName("message")]
         public string Message { get; set; }
 
-        [JsonPropertyName("campaingId")]
+        [JsonPropertyName("campaignId")]
         public Guid CampaignId { get; set; }
 
         [JsonPropertyName("name")]

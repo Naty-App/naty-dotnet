@@ -18,7 +18,7 @@ namespace Naty.Core.Services
             ApiVersion apiVersion,
             INatyHttpClient client,
             INatySettings settings,
-            ILogger<ServiceBase>? logger = null)
+            ILogger<ServiceBase> logger = null)
         {
             switch (apiVersion)
             {
@@ -46,15 +46,15 @@ namespace Naty.Core.Services
         }
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<CampaignSummaryResponse>> GetSummaryAsync(Guid campaingId)
+        public async Task<IEnumerable<CampaignSummaryResponse>> GetSummaryAsync(Guid campaignId)
         {
-            return await _campaignService.GetSummaryAsync(campaingId);
+            return await _campaignService.GetSummaryAsync(campaignId);
         }
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<CampaignSummaryResponse>> GetSummaryAsync(Guid campaingId, IRequestOptions options)
+        public async Task<IEnumerable<CampaignSummaryResponse>> GetSummaryAsync(Guid campaignId, IRequestOptions options)
         {
-            return await _campaignService.GetSummaryAsync(campaingId, options);
+            return await _campaignService.GetSummaryAsync(campaignId, options);
         }
 
         /// <inheritdoc/>
@@ -64,9 +64,9 @@ namespace Naty.Core.Services
         }
 
         /// <inheritdoc/>
-        public async Task<StartCampaignResponse> StartAsync(Guid campaingId, IRequestOptions options)
+        public async Task<StartCampaignResponse> StartAsync(Guid campaignId, IRequestOptions options)
         {
-            return await _campaignService.StartAsync(campaingId, options);
+            return await _campaignService.StartAsync(campaignId, options);
         }
 
         /// <inheritdoc/>
@@ -76,9 +76,9 @@ namespace Naty.Core.Services
         }
 
         /// <inheritdoc/>
-        public async Task<SuspendCampaignResponse> SuspendAsync(Guid campaingId, IRequestOptions options)
+        public async Task<SuspendCampaignResponse> SuspendAsync(Guid campaignId, IRequestOptions options)
         {
-            return await _campaignService.SuspendAsync(campaingId, options);
+            return await _campaignService.SuspendAsync(campaignId, options);
         }
 
         /// <inheritdoc/>
