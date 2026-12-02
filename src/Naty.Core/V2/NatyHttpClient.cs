@@ -132,29 +132,34 @@ namespace Naty.Core.V2
             }
         }
 
-        public async Task<Response<CreateCampaignResponse>> CreateCampaignAsync(CreateCampaignRequest campaign)
+        /// <summary>Sends the request and maps the V2 <c>Response&lt;T&gt;</c> wrapper, translating transport errors.</summary>
+        private async Task<Response<T>> ExecuteAsync<T>(HttpRequestMessage request) where T : class
         {
-            var request = new HttpRequestMessage(HttpMethod.Post, "api/v2/campaigns");
             try
             {
-                request.Content = new StringContent(JsonSerializer.Serialize(campaign, new JsonSerializerOptions
+                using (request)
+                using (var response = await SendRequestAsync(request))
                 {
-                    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-                    WriteIndented = true
-                }), Encoding.UTF8, "application/json");
-                var response = await SendRequestAsync(request);
-                EnsureValidResponse(response);
+                    EnsureValidResponse(response);
 
-                return await ProcessResult<CreateCampaignResponse>(response);
+                    return await ProcessResult<T>(response);
+                }
             }
-            catch (HttpRequestException httpEx)
+            catch (HttpRequestException httpEx) when (!(httpEx is NatyHttpRequestException))
             {
                 throw new NatyHttpRequestException(request, httpEx);
             }
-            catch (Exception)
+        }
+
+        public async Task<Response<CreateCampaignResponse>> CreateCampaignAsync(CreateCampaignRequest campaign)
+        {
+            var request = new HttpRequestMessage(HttpMethod.Post, "api/v2/campaigns");
+            request.Content = new StringContent(JsonSerializer.Serialize(campaign, new JsonSerializerOptions
             {
-                throw;
-            }
+                DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+                WriteIndented = true
+            }), Encoding.UTF8, "application/json");
+            return await ExecuteAsync<CreateCampaignResponse>(request);
         }
 
         public async Task<Response<GetCampaignSummaryResponse[]>> GetCampaignSummaryAsync(Guid campaignId)
@@ -162,101 +167,31 @@ namespace Naty.Core.V2
             var requestUri = "api/v2/campaigns/{campaignId}".Replace("{campaignId}", campaignId.ToString());
             var request = new HttpRequestMessage(HttpMethod.Get, requestUri);
 
-            try
-            {
-                var response = await SendRequestAsync(request);
-                EnsureValidResponse(response);
-
-                return await ProcessResult<GetCampaignSummaryResponse[]>(response);
-            }
-            catch (HttpRequestException httpEx)
-            {
-                throw new NatyHttpRequestException(request, httpEx);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return await ExecuteAsync<GetCampaignSummaryResponse[]>(request);
         }
 
         public async Task<Response<ListChannelResponse[]>> ListChannelAsync()
         {
             var request = new HttpRequestMessage(HttpMethod.Get, "api/v2/channels");
-            try
-            {
-                var response = await SendRequestAsync(request);
-                EnsureValidResponse(response);
-
-                return await ProcessResult<ListChannelResponse[]>(response);
-            }
-            catch (HttpRequestException httpEx)
-            {
-                throw new NatyHttpRequestException(request, httpEx);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return await ExecuteAsync<ListChannelResponse[]>(request);
         }
 
         public async Task<Response<ListQueuesRequest[]>> ListQueuesAsync()
         {
             var request = new HttpRequestMessage(HttpMethod.Get, "api/v2/queues");
-            try
-            {
-                var response = await SendRequestAsync(request);
-                EnsureValidResponse(response);
-
-                return await ProcessResult<ListQueuesRequest[]>(response);
-            }
-            catch (HttpRequestException httpEx)
-            {
-                throw new NatyHttpRequestException(request, httpEx);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return await ExecuteAsync<ListQueuesRequest[]>(request);
         }
 
         public async Task<Response<ListUsersResponse[]>> ListUsersAsync()
         {
             var request = new HttpRequestMessage(HttpMethod.Get, "api/v2/users");
-            try
-            {
-                var response = await SendRequestAsync(request);
-                EnsureValidResponse(response);
-
-                return await ProcessResult<ListUsersResponse[]>(response);
-            }
-            catch (HttpRequestException httpEx)
-            {
-                throw new NatyHttpRequestException(request, httpEx);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return await ExecuteAsync<ListUsersResponse[]>(request);
         }
 
         public async Task<Response<ListWhatsappResponse[]>> ListWhatsappsAsync()
         {
             var request = new HttpRequestMessage(HttpMethod.Get, "api/v2/whatsapps");
-            try
-            {
-                var response = await SendRequestAsync(request);
-                EnsureValidResponse(response);
-
-                return await ProcessResult<ListWhatsappResponse[]>(response);
-            }
-            catch (HttpRequestException httpEx)
-            {
-                throw new NatyHttpRequestException(request, httpEx);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return await ExecuteAsync<ListWhatsappResponse[]>(request);
         }
 
         public async Task<Response<StartCampaignResponse>> StartCampaignAsync(Guid campaignId)
@@ -265,63 +200,21 @@ namespace Naty.Core.V2
             requestUri = requestUri.Replace("{campaignId}", campaignId.ToString());
             var request = new HttpRequestMessage(new HttpMethod("PATCH"), requestUri);
 
-            try
-            {
-                var response = await SendRequestAsync(request);
-                EnsureValidResponse(response);
-
-                return await ProcessResult<StartCampaignResponse>(response);
-            }
-            catch (HttpRequestException httpEx)
-            {
-                throw new NatyHttpRequestException(request, httpEx);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return await ExecuteAsync<StartCampaignResponse>(request);
         }
 
         public async Task<Response<SendMessageResponse[]>> SendMessageAsync(SendMessageRequest message)
         {
             var request = new HttpRequestMessage(HttpMethod.Post, "api/v2/messages");
-            try
-            {
-                request.Content = new StringContent(JsonSerializer.Serialize(message), Encoding.UTF8, "application/json");
-                var response = await SendRequestAsync(request);
-                EnsureValidResponse(response);
-
-                return await ProcessResult<SendMessageResponse[]>(response);
-            }
-            catch (HttpRequestException httpEx)
-            {
-                throw new NatyHttpRequestException(request, httpEx);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            request.Content = new StringContent(JsonSerializer.Serialize(message), Encoding.UTF8, "application/json");
+            return await ExecuteAsync<SendMessageResponse[]>(request);
         }
 
         public async Task<Response<SendMessageInstatlyResponse[]>> SendMessageInstatlyAsync(SendMessageInstatlyRequest message)
         {
             var request = new HttpRequestMessage(HttpMethod.Post, "api/v2/messages/instantly");
-            try
-            {
-                request.Content = new StringContent(JsonSerializer.Serialize(message), Encoding.UTF8, "application/json");
-                var response = await SendRequestAsync(request);
-                EnsureValidResponse(response);
-
-                return await ProcessResult<SendMessageInstatlyResponse[]>(response);
-            }
-            catch (HttpRequestException httpEx)
-            {
-                throw new NatyHttpRequestException(request, httpEx);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            request.Content = new StringContent(JsonSerializer.Serialize(message), Encoding.UTF8, "application/json");
+            return await ExecuteAsync<SendMessageInstatlyResponse[]>(request);
         }
 
         public async Task<Response<SuspendCampaignResponse>> SuspendCampaignAsync(Guid campaignId)
@@ -330,21 +223,7 @@ namespace Naty.Core.V2
             requestUri = requestUri.Replace("{campaignId}", campaignId.ToString());
             var request = new HttpRequestMessage(new HttpMethod("PATCH"), requestUri);
 
-            try
-            {
-                var response = await SendRequestAsync(request);
-                EnsureValidResponse(response);
-
-                return await ProcessResult<SuspendCampaignResponse>(response);
-            }
-            catch (HttpRequestException httpEx)
-            {
-                throw new NatyHttpRequestException(request, httpEx);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return await ExecuteAsync<SuspendCampaignResponse>(request);
         }
 
         public async Task<Response<UploadMediasResponse>> UploadMedias(IEnumerable<UploadMediasRequest> medias)
@@ -367,26 +246,12 @@ namespace Naty.Core.V2
         public async Task<Response<CreateCampaignInstantlyResponse>> CreateCampaignInstantlyAsync(CreateCampaignRequest campaign)
         {
             var request = new HttpRequestMessage(HttpMethod.Post, "api/v2/campaigns/instantly");
-            try
+            request.Content = new StringContent(JsonSerializer.Serialize(campaign, new JsonSerializerOptions
             {
-                request.Content = new StringContent(JsonSerializer.Serialize(campaign, new JsonSerializerOptions
-                {
-                    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-                    WriteIndented = true
-                }), Encoding.UTF8, "application/json");
-                var response = await SendRequestAsync(request);
-                EnsureValidResponse(response);
-
-                return await ProcessResult<CreateCampaignInstantlyResponse>(response);
-            }
-            catch (HttpRequestException httpEx)
-            {
-                throw new NatyHttpRequestException(request, httpEx);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+                DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+                WriteIndented = true
+            }), Encoding.UTF8, "application/json");
+            return await ExecuteAsync<CreateCampaignInstantlyResponse>(request);
         }
 
         public async Task<Response<DeleteCampaignResponse>> DeleteCampaignAsync(Guid campaignId)
@@ -395,21 +260,7 @@ namespace Naty.Core.V2
             requestUri = requestUri.Replace("{campaignId}", campaignId.ToString());
             var request = new HttpRequestMessage(HttpMethod.Delete, requestUri);
 
-            try
-            {
-                var response = await SendRequestAsync(request);
-                EnsureValidResponse(response);
-
-                return await ProcessResult<DeleteCampaignResponse>(response);
-            }
-            catch (HttpRequestException httpEx)
-            {
-                throw new NatyHttpRequestException(request, httpEx);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return await ExecuteAsync<DeleteCampaignResponse>(request);
         }
 
         public async Task<Response<StartWhatsappResponse>> StartWhatsappConnectionAsync(Guid whatsappId)
@@ -418,21 +269,7 @@ namespace Naty.Core.V2
             requestUri = requestUri.Replace("{whatsappId}", whatsappId.ToString());
             var request = new HttpRequestMessage(new HttpMethod("PATCH"), requestUri);
 
-            try
-            {
-                var response = await SendRequestAsync(request);
-                EnsureValidResponse(response);
-
-                return await ProcessResult<StartWhatsappResponse>(response);
-            }
-            catch (HttpRequestException httpEx)
-            {
-                throw new NatyHttpRequestException(request, httpEx);
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            return await ExecuteAsync<StartWhatsappResponse>(request);
         }
 
         public async Task<Naty.Core.Models.LangchainConfigResponse> GetLangchainConfigAsync()
