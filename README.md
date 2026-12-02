@@ -167,14 +167,15 @@ Accessed via `client.V3.*`.
 
 | Property | Interface | Key Methods |
 |---|---|---|
-| `client.V3.Messages` | `IMessageServiceV3` | `SendAsync` |
+| `client.V3.Messages` | `IMessageServiceV3` | `SendAsync`, `GetAsync` |
 | `client.V3.Campaigns` | `ICampaignServiceV3` | `ListAsync`, `GetAsync`, `CreateAsync`, `CreateInstantAsync`, `SuspendAsync`, `ResumeAsync`, `DeleteAsync` |
 | `client.V3.Tickets` | `ITicketService` | `ListAsync`, `GetAsync`, `CreateAsync`, `PatchAsync`, `ListMessagesAsync` |
-| `client.V3.Contacts` | `IContactService` | `ListAsync`, `GetAsync`, `CreateAsync`, `UpdateAsync`, `PatchAsync`, `DeleteAsync` |
+| `client.V3.Contacts` | `IContactService` | `ListAsync`, `GetAsync`, `CreateAsync`, `UpdateAsync`, `PatchAsync`, `DeleteAsync`, `BlockAsync`, `UnblockAsync`, `ArchiveAsync`, `UnarchiveAsync`, `ListAttachmentsAsync`, `UploadAttachmentsAsync`, `DeleteAttachmentAsync` |
+| `client.V3.ContactCustomFields` | `IContactCustomFieldService` | Groups and definitions: `List`, `Create`, `Update`, `Reorder`, `Delete` |
 | `client.V3.Connections` | `IConnectionService` | `ListAsync`, `GetAsync`, `RestartAsync` |
 | `client.V3.Channels` | `IChannelServiceV3` | `ListAsync`, `GetAsync` |
 | `client.V3.Queues` | `IQueueServiceV3` | `ListAsync`, `GetAsync` |
-| `client.V3.Users` | `IUserServiceV3` | `ListAsync`, `GetAsync` |
+| `client.V3.Users` | `IUserServiceV3` | `ListAsync`, `GetAsync`, `ActivateAsync`, `DeactivateAsync`, `DeleteAsync` |
 | `client.V3.Tags` | `ITagService` | `ListAsync`, `CreateAsync`, `UpdateAsync`, `DeleteAsync` |
 | `client.V3.Medias` | `IMediaService` | `UploadAsync`, `GetAsync`, `DeleteAsync` |
 | `client.V3.MetaTemplates` | `IMetaTemplateService` | `ListAsync`, `GetAsync`, `CreateAsync`, `UpdateAsync`, `DeleteAsync` |

@@ -11,6 +11,7 @@ namespace Naty.Core.Interfaces
         IUsageService Usage { get; }
         ITagService Tags { get; }
         IContactService Contacts { get; }
+        IContactCustomFieldService ContactCustomFields { get; }
         ITicketService Tickets { get; }
         IMessageServiceV3 Messages { get; }
         IMediaService Medias { get; }

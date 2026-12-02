@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Naty.Core.Interfaces;
 using Naty.Core.Models.V3;
 using Naty.Core.Services.V3.Interfaces;
+using System;
 using System.Threading.Tasks;
 
 namespace Naty.Core.Services.V3
@@ -14,6 +15,11 @@ namespace Naty.Core.Services.V3
         public Task<MessageInfoV3> SendAsync(SendMessageRequestV3 request)
         {
             return _client.PostAsync<SendMessageRequestV3, MessageInfoV3>("api/v3/messages", request);
+        }
+
+        public Task<MessageDetailV3> GetAsync(Guid messageId)
+        {
+            return _client.GetAsync<MessageDetailV3>($"api/v3/messages/{messageId}", null);
         }
     }
 }

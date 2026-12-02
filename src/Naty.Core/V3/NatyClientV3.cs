@@ -14,6 +14,7 @@ namespace Naty.Core.V3
         public IUsageService Usage { get; }
         public ITagService Tags { get; }
         public IContactService Contacts { get; }
+        public IContactCustomFieldService ContactCustomFields { get; }
         public ITicketService Tickets { get; }
         public IMessageServiceV3 Messages { get; }
         public IMediaService Medias { get; }
@@ -35,6 +36,7 @@ namespace Naty.Core.V3
             Usage = new UsageService(client, serviceLogger);
             Tags = new TagService(client, serviceLogger);
             Contacts = new ContactService(client, serviceLogger);
+            ContactCustomFields = new ContactCustomFieldService(client, serviceLogger);
             Tickets = new TicketService(client, serviceLogger);
             Messages = new MessageServiceV3(client, serviceLogger);
             Medias = new MediaService(client, serviceLogger);

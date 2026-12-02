@@ -43,5 +43,43 @@ namespace Naty.Core.Services.V3
         {
             return _client.DeleteAsync($"api/v3/contacts/{contactId}");
         }
+
+        public Task<ContactInfoV3> BlockAsync(Guid contactId, ContactBlockRequest request = null)
+        {
+            return _client.PostAsync<ContactBlockRequest, ContactInfoV3>(
+                $"api/v3/contacts/{contactId}/block", request ?? new ContactBlockRequest());
+        }
+
+        public Task<ContactInfoV3> UnblockAsync(Guid contactId)
+        {
+            return _client.PostAsync<object, ContactInfoV3>($"api/v3/contacts/{contactId}/unblock", new object());
+        }
+
+        public Task<ContactInfoV3> ArchiveAsync(Guid contactId)
+        {
+            return _client.PostAsync<object, ContactInfoV3>($"api/v3/contacts/{contactId}/archive", new object());
+        }
+
+        public Task<ContactInfoV3> UnarchiveAsync(Guid contactId)
+        {
+            return _client.PostAsync<object, ContactInfoV3>($"api/v3/contacts/{contactId}/unarchive", new object());
+        }
+
+        public async Task<IEnumerable<ContactAttachmentInfo>> ListAttachmentsAsync(Guid contactId)
+        {
+            return await _client.GetAsync<List<ContactAttachmentInfo>>($"api/v3/contacts/{contactId}/attachments", null);
+        }
+
+        public async Task<IEnumerable<ContactAttachmentInfo>> UploadAttachmentsAsync(Guid contactId, IEnumerable<MediaUploadItem> items)
+        {
+            if (items == null) throw new ArgumentNullException(nameof(items));
+            return await _client.UploadAsync<List<ContactAttachmentInfo>>(
+                $"api/v3/contacts/{contactId}/attachments", "attachments", items);
+        }
+
+        public Task DeleteAttachmentAsync(Guid contactId, Guid attachmentId)
+        {
+            return _client.DeleteAsync($"api/v3/contacts/{contactId}/attachments/{attachmentId}");
+        }
     }
 }

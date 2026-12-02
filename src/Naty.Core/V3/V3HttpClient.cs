@@ -24,6 +24,8 @@ namespace Naty.Core.V3
         private static readonly JsonSerializerOptions SerializeOptions = new JsonSerializerOptions
         {
             DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+            // The V3 API is camelCase and validates bodies strictly; explicit [JsonPropertyName] still wins.
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         };
 
         private static readonly JsonSerializerOptions DeserializeOptions = new JsonSerializerOptions
@@ -41,6 +43,13 @@ namespace Naty.Core.V3
             _httpClient = new HttpClient { BaseAddress = baseUrl };
             _httpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", jwtToken);
+        }
+
+        /// <summary>Uses a caller-supplied <see cref="HttpClient"/> (e.g. from IHttpClientFactory). BaseAddress and Authorization must already be configured.</summary>
+        public V3HttpClient(HttpClient httpClient, ILogger<V3HttpClient> logger = null)
+        {
+            _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
+            _logger = logger;
         }
 
         public async Task<T> GetAsync<T>(string path, Dictionary<string, string> queryParams) where T : class
@@ -149,7 +158,12 @@ namespace Naty.Core.V3
             return envelope.Data;
         }
 
-        public async Task<T> UploadAsync<T>(string path, IEnumerable<MediaUploadItem> items) where T : class
+        public Task<T> UploadAsync<T>(string path, IEnumerable<MediaUploadItem> items) where T : class
+        {
+            return UploadAsync<T>(path, "media", items);
+        }
+
+        public async Task<T> UploadAsync<T>(string path, string fieldName, IEnumerable<MediaUploadItem> items) where T : class
         {
             var request = new HttpRequestMessage(HttpMethod.Post, path);
             var multipart = new MultipartFormDataContent();
@@ -157,12 +171,40 @@ namespace Naty.Core.V3
             {
                 var fileContent = new StreamContent(item.Content);
                 fileContent.Headers.ContentType = MediaTypeHeaderValue.Parse(item.ContentType);
-                multipart.Add(fileContent, "media", item.FileName);
+                multipart.Add(fileContent, fieldName, item.FileName);
             }
             request.Content = multipart;
             var response = await SendAsync(request);
             var envelope = await DeserializeAsync<V3DataResponse<T>>(response);
             return envelope.Data;
+        }
+
+        public async Task<T> GetRawAsync<T>(string path, Dictionary<string, string> queryParams) where T : class
+        {
+            var request = new HttpRequestMessage(HttpMethod.Get, BuildUri(path, queryParams));
+            var response = await SendAsync(request);
+            return await DeserializeAsync<T>(response);
+        }
+
+        public async Task<T> PostRawAsync<TBody, T>(string path, TBody body) where T : class
+        {
+            var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = SerializeBody(body) };
+            var response = await SendAsync(request);
+            return await DeserializeAsync<T>(response);
+        }
+
+        public async Task<T> PutRawAsync<TBody, T>(string path, TBody body) where T : class
+        {
+            var request = new HttpRequestMessage(HttpMethod.Put, path) { Content = SerializeBody(body) };
+            var response = await SendAsync(request);
+            return await DeserializeAsync<T>(response);
+        }
+
+        public async Task<T> PatchRawAsync<TBody, T>(string path, TBody body) where T : class
+        {
+            var request = new HttpRequestMessage(new HttpMethod("PATCH"), path) { Content = SerializeBody(body) };
+            var response = await SendAsync(request);
+            return await DeserializeAsync<T>(response);
         }
 
         public void Dispose() => _httpClient?.Dispose();
