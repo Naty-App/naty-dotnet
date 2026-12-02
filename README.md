@@ -199,6 +199,23 @@ The Inside integration uses the external integration bearer token and sends requ
 
 ---
 
+## Cancellation & HttpClient
+
+Every V3 method accepts an optional `CancellationToken` (cancelling also aborts a pending 429 retry wait):
+
+```csharp
+using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+var contacts = await client.V3.Contacts.ListAsync(new ContactFilter { Search = "Ana" }, cts.Token);
+```
+
+To integrate with `IHttpClientFactory`, pass your own `HttpClient`. `BaseAddress` and the `Authorization` header are taken from the settings only when absent, and the SDK never disposes the client:
+
+```csharp
+var client = new NatyClient(ApiVersion.V3, settings, httpClientFactory.CreateClient("naty"));
+```
+
+> V2 methods do not take a `CancellationToken` yet.
+
 ## Exception Handling
 
 | Exception | When thrown |

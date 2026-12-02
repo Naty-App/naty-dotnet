@@ -1,3 +1,4 @@
+using System.Threading;
 using Microsoft.Extensions.Logging;
 using Naty.Core.Interfaces;
 using Naty.Core.Models.V3;
@@ -17,63 +18,63 @@ namespace Naty.Core.Services.V3
         public ContactCustomFieldService(IV3HttpClient client) : base(client) { }
         public ContactCustomFieldService(IV3HttpClient client, ILogger<V3ServiceBase> logger) : base(client, logger) { }
 
-        public async Task<IEnumerable<CustomFieldGroupInfo>> ListGroupsAsync(CustomFieldGroupListOptions options = null)
+        public async Task<IEnumerable<CustomFieldGroupInfo>> ListGroupsAsync(CustomFieldGroupListOptions options = null, CancellationToken cancellationToken = default)
         {
             var query = new Dictionary<string, string>();
             if (options != null && options.IncludeInactive) query["includeInactive"] = "true";
             if (options != null && options.IncludeDefinitions) query["includeDefinitions"] = "true";
-            return await _client.GetRawAsync<List<CustomFieldGroupInfo>>(GroupsPath, query);
+            return await _client.GetRawAsync<List<CustomFieldGroupInfo>>(GroupsPath, query, cancellationToken);
         }
 
-        public Task<CustomFieldGroupInfo> CreateGroupAsync(CustomFieldGroupRequest request)
+        public Task<CustomFieldGroupInfo> CreateGroupAsync(CustomFieldGroupRequest request, CancellationToken cancellationToken = default)
         {
-            return _client.PostRawAsync<CustomFieldGroupRequest, CustomFieldGroupInfo>(GroupsPath, request);
+            return _client.PostRawAsync<CustomFieldGroupRequest, CustomFieldGroupInfo>(GroupsPath, request, cancellationToken);
         }
 
-        public Task<CustomFieldGroupInfo> UpdateGroupAsync(Guid groupId, CustomFieldGroupRequest request)
+        public Task<CustomFieldGroupInfo> UpdateGroupAsync(Guid groupId, CustomFieldGroupRequest request, CancellationToken cancellationToken = default)
         {
-            return _client.PutRawAsync<CustomFieldGroupRequest, CustomFieldGroupInfo>($"{GroupsPath}/{groupId}", request);
+            return _client.PutRawAsync<CustomFieldGroupRequest, CustomFieldGroupInfo>($"{GroupsPath}/{groupId}", request, cancellationToken);
         }
 
-        public async Task<IEnumerable<CustomFieldGroupInfo>> ReorderGroupsAsync(IEnumerable<Guid> orderedGroupIds)
+        public async Task<IEnumerable<CustomFieldGroupInfo>> ReorderGroupsAsync(IEnumerable<Guid> orderedGroupIds, CancellationToken cancellationToken = default)
         {
             if (orderedGroupIds == null) throw new ArgumentNullException(nameof(orderedGroupIds));
             return await _client.PatchRawAsync<CustomFieldGroupReorderRequest, List<CustomFieldGroupInfo>>(
                 $"{GroupsPath}/reorder",
-                new CustomFieldGroupReorderRequest { OrderedGroupIds = orderedGroupIds });
+                new CustomFieldGroupReorderRequest { OrderedGroupIds = orderedGroupIds }, cancellationToken);
         }
 
-        public Task DeleteGroupAsync(Guid groupId)
+        public Task DeleteGroupAsync(Guid groupId, CancellationToken cancellationToken = default)
         {
-            return _client.DeleteAsync($"{GroupsPath}/{groupId}");
+            return _client.DeleteAsync($"{GroupsPath}/{groupId}", cancellationToken);
         }
 
-        public async Task<IEnumerable<CustomFieldDefinitionInfo>> ListDefinitionsAsync(bool includeInactive = false)
+        public async Task<IEnumerable<CustomFieldDefinitionInfo>> ListDefinitionsAsync(bool includeInactive = false, CancellationToken cancellationToken = default)
         {
             var query = includeInactive ? new Dictionary<string, string> { ["includeInactive"] = "true" } : null;
-            return await _client.GetRawAsync<List<CustomFieldDefinitionInfo>>(DefinitionsPath, query);
+            return await _client.GetRawAsync<List<CustomFieldDefinitionInfo>>(DefinitionsPath, query, cancellationToken);
         }
 
-        public Task<CustomFieldDefinitionInfo> CreateDefinitionAsync(CustomFieldDefinitionRequest request)
+        public Task<CustomFieldDefinitionInfo> CreateDefinitionAsync(CustomFieldDefinitionRequest request, CancellationToken cancellationToken = default)
         {
-            return _client.PostRawAsync<CustomFieldDefinitionRequest, CustomFieldDefinitionInfo>(DefinitionsPath, request);
+            return _client.PostRawAsync<CustomFieldDefinitionRequest, CustomFieldDefinitionInfo>(DefinitionsPath, request, cancellationToken);
         }
 
-        public Task<CustomFieldDefinitionInfo> UpdateDefinitionAsync(Guid definitionId, CustomFieldDefinitionRequest request)
+        public Task<CustomFieldDefinitionInfo> UpdateDefinitionAsync(Guid definitionId, CustomFieldDefinitionRequest request, CancellationToken cancellationToken = default)
         {
-            return _client.PutRawAsync<CustomFieldDefinitionRequest, CustomFieldDefinitionInfo>($"{DefinitionsPath}/{definitionId}", request);
+            return _client.PutRawAsync<CustomFieldDefinitionRequest, CustomFieldDefinitionInfo>($"{DefinitionsPath}/{definitionId}", request, cancellationToken);
         }
 
-        public async Task<IEnumerable<CustomFieldDefinitionInfo>> ReorderDefinitionsAsync(CustomFieldDefinitionReorderRequest request)
+        public async Task<IEnumerable<CustomFieldDefinitionInfo>> ReorderDefinitionsAsync(CustomFieldDefinitionReorderRequest request, CancellationToken cancellationToken = default)
         {
             if (request == null) throw new ArgumentNullException(nameof(request));
             return await _client.PatchRawAsync<CustomFieldDefinitionReorderRequest, List<CustomFieldDefinitionInfo>>(
-                $"{DefinitionsPath}/reorder", request);
+                $"{DefinitionsPath}/reorder", request, cancellationToken);
         }
 
-        public Task DeleteDefinitionAsync(Guid definitionId)
+        public Task DeleteDefinitionAsync(Guid definitionId, CancellationToken cancellationToken = default)
         {
-            return _client.DeleteAsync($"{DefinitionsPath}/{definitionId}");
+            return _client.DeleteAsync($"{DefinitionsPath}/{definitionId}", cancellationToken);
         }
     }
 }

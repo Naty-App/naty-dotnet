@@ -1,3 +1,4 @@
+using System.Threading;
 using FluentAssertions;
 using Moq;
 using Naty.Core.Exceptions;
@@ -29,7 +30,7 @@ namespace Naty.Core.Tests.V3.Services
             var filter = new ContactFilter { Search = "João", Page = 1, Limit = 10 };
             _mockClient
                 .Setup(c => c.GetPagedAsync<ContactInfoV3>("api/v3/contacts", It.Is<Dictionary<string, string>>(
-                    d => d["search"] == "João")))
+                    d => d["search"] == "João"), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new PaginatedResult<ContactInfoV3> { Data = Array.Empty<ContactInfoV3>() });
 
             // Act
@@ -46,7 +47,7 @@ namespace Naty.Core.Tests.V3.Services
             var id = Guid.NewGuid();
             var expected = new ContactInfoV3 { Id = id, Name = "João Silva" };
             _mockClient
-                .Setup(c => c.GetAsync<ContactInfoV3>($"api/v3/contacts/{id}", null))
+                .Setup(c => c.GetAsync<ContactInfoV3>($"api/v3/contacts/{id}", null, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(expected);
 
             // Act
@@ -63,7 +64,7 @@ namespace Naty.Core.Tests.V3.Services
             var request = new ContactRequest { Name = "Maria", Number = "5511999999999" };
             var expected = new ContactInfoV3 { Id = Guid.NewGuid(), Name = "Maria" };
             _mockClient
-                .Setup(c => c.PostAsync<ContactRequest, ContactInfoV3>("api/v3/contacts", request))
+                .Setup(c => c.PostAsync<ContactRequest, ContactInfoV3>("api/v3/contacts", request, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(expected);
 
             // Act
@@ -81,7 +82,7 @@ namespace Naty.Core.Tests.V3.Services
             var request = new ContactRequest { Name = "Maria Updated" };
             var expected = new ContactInfoV3 { Id = id, Name = "Maria Updated" };
             _mockClient
-                .Setup(c => c.PutAsync<ContactRequest, ContactInfoV3>($"api/v3/contacts/{id}", request))
+                .Setup(c => c.PutAsync<ContactRequest, ContactInfoV3>($"api/v3/contacts/{id}", request, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(expected);
 
             // Act
@@ -99,7 +100,7 @@ namespace Naty.Core.Tests.V3.Services
             var request = new ContactRequest { TreatmentName = "Mari" };
             var expected = new ContactInfoV3 { Id = id, TreatmentName = "Mari" };
             _mockClient
-                .Setup(c => c.PatchAsync<ContactRequest, ContactInfoV3>($"api/v3/contacts/{id}", request))
+                .Setup(c => c.PatchAsync<ContactRequest, ContactInfoV3>($"api/v3/contacts/{id}", request, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(expected);
 
             // Act
@@ -114,13 +115,13 @@ namespace Naty.Core.Tests.V3.Services
         {
             // Arrange
             var id = Guid.NewGuid();
-            _mockClient.Setup(c => c.DeleteAsync($"api/v3/contacts/{id}")).Returns(Task.CompletedTask);
+            _mockClient.Setup(c => c.DeleteAsync($"api/v3/contacts/{id}", It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 
             // Act
             await _sut.DeleteAsync(id);
 
             // Assert
-            _mockClient.Verify(c => c.DeleteAsync($"api/v3/contacts/{id}"), Times.Once);
+            _mockClient.Verify(c => c.DeleteAsync($"api/v3/contacts/{id}", It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -129,7 +130,7 @@ namespace Naty.Core.Tests.V3.Services
             // Arrange
             var request = new ContactRequest { Name = "Test", Number = "5511000000000" };
             _mockClient
-                .Setup(c => c.PostAsync<ContactRequest, ContactInfoV3>("api/v3/contacts", request))
+                .Setup(c => c.PostAsync<ContactRequest, ContactInfoV3>("api/v3/contacts", request, It.IsAny<CancellationToken>()))
                 .ThrowsAsync(new MaxRequestPerHourException("Rate limit exceeded", 100, 0, DateTime.UtcNow.AddHours(1)));
 
             // Act

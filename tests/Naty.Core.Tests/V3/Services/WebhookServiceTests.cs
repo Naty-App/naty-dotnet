@@ -1,3 +1,4 @@
+using System.Threading;
 using FluentAssertions;
 using Moq;
 using Naty.Core.Exceptions;
@@ -27,7 +28,7 @@ namespace Naty.Core.Tests.V3.Services
         {
             // Arrange
             _mockClient
-                .Setup(c => c.GetPagedAsync<WebhookInfo>("api/v3/webhooks", It.IsAny<Dictionary<string, string>>()))
+                .Setup(c => c.GetPagedAsync<WebhookInfo>("api/v3/webhooks", It.IsAny<Dictionary<string, string>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new PaginatedResult<WebhookInfo> { Data = Array.Empty<WebhookInfo>() });
 
             // Act
@@ -48,7 +49,7 @@ namespace Naty.Core.Tests.V3.Services
             };
             var expected = new WebhookInfo { Id = Guid.NewGuid(), Endpoint = request.Endpoint };
             _mockClient
-                .Setup(c => c.PostAsync<WebhookRequest, WebhookInfo>("api/v3/webhooks", request))
+                .Setup(c => c.PostAsync<WebhookRequest, WebhookInfo>("api/v3/webhooks", request, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(expected);
 
             // Act
@@ -66,7 +67,7 @@ namespace Naty.Core.Tests.V3.Services
             var request = new WebhookUpdateRequest { IsActive = false };
             var expected = new WebhookInfo { Id = id, IsActive = false };
             _mockClient
-                .Setup(c => c.PutAsync<WebhookUpdateRequest, WebhookInfo>($"api/v3/webhooks/{id}", request))
+                .Setup(c => c.PutAsync<WebhookUpdateRequest, WebhookInfo>($"api/v3/webhooks/{id}", request, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(expected);
 
             // Act
@@ -82,14 +83,14 @@ namespace Naty.Core.Tests.V3.Services
             // Arrange
             var id = Guid.NewGuid();
             _mockClient
-                .Setup(c => c.PostAsync<object>($"api/v3/webhooks/{id}/test", default(object)))
+                .Setup(c => c.PostAsync<object>($"api/v3/webhooks/{id}/test", default(object), It.IsAny<CancellationToken>()))
                 .Returns(Task.CompletedTask);
 
             // Act
             await _sut.TestAsync(id);
 
             // Assert
-            _mockClient.Verify(c => c.PostAsync<object>($"api/v3/webhooks/{id}/test", default(object)), Times.Once);
+            _mockClient.Verify(c => c.PostAsync<object>($"api/v3/webhooks/{id}/test", default(object), It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -97,13 +98,13 @@ namespace Naty.Core.Tests.V3.Services
         {
             // Arrange
             var id = Guid.NewGuid();
-            _mockClient.Setup(c => c.DeleteAsync($"api/v3/webhooks/{id}")).Returns(Task.CompletedTask);
+            _mockClient.Setup(c => c.DeleteAsync($"api/v3/webhooks/{id}", It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 
             // Act
             await _sut.DeleteAsync(id);
 
             // Assert
-            _mockClient.Verify(c => c.DeleteAsync($"api/v3/webhooks/{id}"), Times.Once);
+            _mockClient.Verify(c => c.DeleteAsync($"api/v3/webhooks/{id}", It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -112,7 +113,7 @@ namespace Naty.Core.Tests.V3.Services
             // Arrange
             var request = new WebhookRequest { Endpoint = "not-a-url", Triggers = Array.Empty<string>() };
             _mockClient
-                .Setup(c => c.PostAsync<WebhookRequest, WebhookInfo>("api/v3/webhooks", request))
+                .Setup(c => c.PostAsync<WebhookRequest, WebhookInfo>("api/v3/webhooks", request, It.IsAny<CancellationToken>()))
                 .ThrowsAsync(new NatyApiV3Exception(400, "req-id", "Invalid endpoint URL"));
 
             // Act

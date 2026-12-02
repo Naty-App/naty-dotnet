@@ -1,3 +1,4 @@
+using System.Threading;
 using FluentAssertions;
 using Moq;
 using Naty.Core.Interfaces;
@@ -36,7 +37,7 @@ namespace Naty.Core.Tests.V3.Services
             _mockClient
                 .Setup(c => c.GetEnvelopeAsync<MetaTemplateListEnvelope>(
                     "api/v3/meta/templates",
-                    It.Is<Dictionary<string, string>>(d => d["status"] == "APPROVED" && d["page"] == "2")))
+                    It.Is<Dictionary<string, string>>(d => d["status"] == "APPROVED" && d["page"] == "2"), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new MetaTemplateListEnvelope
                 {
                     Data = new[] { new MetaTemplateInfo { Name = "boas_vindas" } },
@@ -59,7 +60,7 @@ namespace Naty.Core.Tests.V3.Services
             // Arrange
             var expected = new MetaTemplateInfo { Id = Guid.NewGuid(), Name = "pedido_confirmado" };
             _mockClient
-                .Setup(c => c.GetAsync<MetaTemplateInfo>("api/v3/meta/templates/meta-template-1", null))
+                .Setup(c => c.GetAsync<MetaTemplateInfo>("api/v3/meta/templates/meta-template-1", null, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(expected);
 
             // Act
@@ -83,7 +84,7 @@ namespace Naty.Core.Tests.V3.Services
             };
             var expected = new MetaTemplateInfo { Id = Guid.NewGuid(), Name = request.Name };
             _mockClient
-                .Setup(c => c.PostAsync<MetaTemplateCreateRequest, MetaTemplateInfo>("api/v3/meta/templates", request))
+                .Setup(c => c.PostAsync<MetaTemplateCreateRequest, MetaTemplateInfo>("api/v3/meta/templates", request, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(expected);
 
             // Act
@@ -103,7 +104,7 @@ namespace Naty.Core.Tests.V3.Services
                 .Setup(c => c.PostAsync<MetaTemplateCreateRequest, MetaTemplateInfo>(
                     "api/v3/meta/templates",
                     request,
-                    It.Is<Dictionary<string, string>>(h => h["Idempotency-Key"] == key)))
+                    It.Is<Dictionary<string, string>>(h => h["Idempotency-Key"] == key), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new MetaTemplateInfo { Name = request.Name });
 
             // Act
@@ -120,7 +121,7 @@ namespace Naty.Core.Tests.V3.Services
             var request = new MetaTemplateUpdateRequest { BodyText = "Novo corpo" };
             var expected = new MetaTemplateInfo { Id = Guid.NewGuid(), Name = "template_editado" };
             _mockClient
-                .Setup(c => c.PatchAsync<MetaTemplateUpdateRequest, MetaTemplateInfo>("api/v3/meta/templates/template-id", request))
+                .Setup(c => c.PatchAsync<MetaTemplateUpdateRequest, MetaTemplateInfo>("api/v3/meta/templates/template-id", request, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(expected);
 
             // Act
@@ -141,7 +142,7 @@ namespace Naty.Core.Tests.V3.Services
                 Deleted = true
             };
             _mockClient
-                .Setup(c => c.DeleteAsync<MetaTemplateDeleteResult>("api/v3/meta/templates/meta-template-1"))
+                .Setup(c => c.DeleteAsync<MetaTemplateDeleteResult>("api/v3/meta/templates/meta-template-1", It.IsAny<CancellationToken>()))
                 .ReturnsAsync(expected);
 
             // Act

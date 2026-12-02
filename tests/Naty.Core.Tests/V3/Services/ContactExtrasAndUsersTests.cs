@@ -1,3 +1,4 @@
+using System.Threading;
 using FluentAssertions;
 using Moq;
 using Naty.Core.Interfaces;
@@ -28,7 +29,7 @@ namespace Naty.Core.Tests.V3.Services
         {
             var id = Guid.NewGuid();
             var path = $"api/v3/contacts/{id}/{action}";
-            _client.Setup(c => c.PostAsync<It.IsAnyType, ContactInfoV3>(path, It.IsAny<It.IsAnyType>()))
+            _client.Setup(c => c.PostAsync<It.IsAnyType, ContactInfoV3>(path, It.IsAny<It.IsAnyType>(), It.IsAny<CancellationToken>()))
                    .ReturnsAsync(new ContactInfoV3 { Id = id });
 
             var result = action switch
@@ -48,7 +49,7 @@ namespace Naty.Core.Tests.V3.Services
             var id = Guid.NewGuid();
             var until = DateTimeOffset.UtcNow.AddDays(1);
             _client.Setup(c => c.PostAsync<ContactBlockRequest, ContactInfoV3>(
-                        $"api/v3/contacts/{id}/block", It.Is<ContactBlockRequest>(r => r.BlockedUntil == until)))
+                        $"api/v3/contacts/{id}/block", It.Is<ContactBlockRequest>(r => r.BlockedUntil == until), It.IsAny<CancellationToken>()))
                    .ReturnsAsync(new ContactInfoV3 { Id = id, IsBlocked = true });
 
             var result = await _sut.BlockAsync(id, new ContactBlockRequest { BlockedUntil = until });
@@ -60,7 +61,7 @@ namespace Naty.Core.Tests.V3.Services
         public async Task ListAttachmentsAsync_CallsCorrectPath()
         {
             var id = Guid.NewGuid();
-            _client.Setup(c => c.GetAsync<List<ContactAttachmentInfo>>($"api/v3/contacts/{id}/attachments", null))
+            _client.Setup(c => c.GetAsync<List<ContactAttachmentInfo>>($"api/v3/contacts/{id}/attachments", null, It.IsAny<CancellationToken>()))
                    .ReturnsAsync(new List<ContactAttachmentInfo> { new ContactAttachmentInfo { Filename = "a.pdf" } });
 
             var result = await _sut.ListAttachmentsAsync(id);
@@ -74,7 +75,7 @@ namespace Naty.Core.Tests.V3.Services
             var id = Guid.NewGuid();
             var items = new[] { new MediaUploadItem("a.pdf", new MemoryStream(), "application/pdf") };
             _client.Setup(c => c.UploadAsync<List<ContactAttachmentInfo>>(
-                        $"api/v3/contacts/{id}/attachments", "attachments", items))
+                        $"api/v3/contacts/{id}/attachments", "attachments", items, It.IsAny<CancellationToken>()))
                    .ReturnsAsync(new List<ContactAttachmentInfo>());
 
             await _sut.UploadAttachmentsAsync(id, items);
@@ -94,11 +95,11 @@ namespace Naty.Core.Tests.V3.Services
         {
             var c = Guid.NewGuid();
             var a = Guid.NewGuid();
-            _client.Setup(x => x.DeleteAsync($"api/v3/contacts/{c}/attachments/{a}")).Returns(Task.CompletedTask);
+            _client.Setup(x => x.DeleteAsync($"api/v3/contacts/{c}/attachments/{a}", It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 
             await _sut.DeleteAttachmentAsync(c, a);
 
-            _client.Verify(x => x.DeleteAsync($"api/v3/contacts/{c}/attachments/{a}"), Times.Once);
+            _client.Verify(x => x.DeleteAsync($"api/v3/contacts/{c}/attachments/{a}", It.IsAny<CancellationToken>()), Times.Once);
         }
     }
 
@@ -115,7 +116,7 @@ namespace Naty.Core.Tests.V3.Services
         public async Task ListGroupsAsync_SendsFlagsAsQuery()
         {
             _client.Setup(c => c.GetRawAsync<List<CustomFieldGroupInfo>>(Groups,
-                        It.Is<Dictionary<string, string>>(d => d["includeInactive"] == "true" && d["includeDefinitions"] == "true")))
+                        It.Is<Dictionary<string, string>>(d => d["includeInactive"] == "true" && d["includeDefinitions"] == "true"), It.IsAny<CancellationToken>()))
                    .ReturnsAsync(new List<CustomFieldGroupInfo>());
 
             await _sut.ListGroupsAsync(new CustomFieldGroupListOptions { IncludeInactive = true, IncludeDefinitions = true });
@@ -126,7 +127,7 @@ namespace Naty.Core.Tests.V3.Services
         [Fact]
         public async Task ListGroupsAsync_NoOptions_SendsEmptyQuery()
         {
-            _client.Setup(c => c.GetRawAsync<List<CustomFieldGroupInfo>>(Groups, It.Is<Dictionary<string, string>>(d => d.Count == 0)))
+            _client.Setup(c => c.GetRawAsync<List<CustomFieldGroupInfo>>(Groups, It.Is<Dictionary<string, string>>(d => d.Count == 0), It.IsAny<CancellationToken>()))
                    .ReturnsAsync(new List<CustomFieldGroupInfo>());
 
             await _sut.ListGroupsAsync();
@@ -139,9 +140,9 @@ namespace Naty.Core.Tests.V3.Services
         {
             var id = Guid.NewGuid();
             var req = new CustomFieldGroupRequest { Name = "G" };
-            _client.Setup(c => c.PostRawAsync<CustomFieldGroupRequest, CustomFieldGroupInfo>(Groups, req)).ReturnsAsync(new CustomFieldGroupInfo());
-            _client.Setup(c => c.PutRawAsync<CustomFieldGroupRequest, CustomFieldGroupInfo>($"{Groups}/{id}", req)).ReturnsAsync(new CustomFieldGroupInfo());
-            _client.Setup(c => c.DeleteAsync($"{Groups}/{id}")).Returns(Task.CompletedTask);
+            _client.Setup(c => c.PostRawAsync<CustomFieldGroupRequest, CustomFieldGroupInfo>(Groups, req, It.IsAny<CancellationToken>())).ReturnsAsync(new CustomFieldGroupInfo());
+            _client.Setup(c => c.PutRawAsync<CustomFieldGroupRequest, CustomFieldGroupInfo>($"{Groups}/{id}", req, It.IsAny<CancellationToken>())).ReturnsAsync(new CustomFieldGroupInfo());
+            _client.Setup(c => c.DeleteAsync($"{Groups}/{id}", It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 
             await _sut.CreateGroupAsync(req);
             await _sut.UpdateGroupAsync(id, req);
@@ -155,7 +156,7 @@ namespace Naty.Core.Tests.V3.Services
         {
             var ids = new[] { Guid.NewGuid(), Guid.NewGuid() };
             _client.Setup(c => c.PatchRawAsync<CustomFieldGroupReorderRequest, List<CustomFieldGroupInfo>>(
-                        $"{Groups}/reorder", It.Is<CustomFieldGroupReorderRequest>(r => r.OrderedGroupIds.SequenceEqual(ids))))
+                        $"{Groups}/reorder", It.Is<CustomFieldGroupReorderRequest>(r => r.OrderedGroupIds.SequenceEqual(ids)), It.IsAny<CancellationToken>()))
                    .ReturnsAsync(new List<CustomFieldGroupInfo>());
 
             await _sut.ReorderGroupsAsync(ids);
@@ -169,12 +170,12 @@ namespace Naty.Core.Tests.V3.Services
             var id = Guid.NewGuid();
             var req = new CustomFieldDefinitionRequest { Name = "CPF", FieldType = CustomFieldTypes.Text };
             var reorder = new CustomFieldDefinitionReorderRequest { OrderedDefinitionIds = new[] { id } };
-            _client.Setup(c => c.GetRawAsync<List<CustomFieldDefinitionInfo>>(Defs, It.Is<Dictionary<string, string>>(d => d["includeInactive"] == "true")))
+            _client.Setup(c => c.GetRawAsync<List<CustomFieldDefinitionInfo>>(Defs, It.Is<Dictionary<string, string>>(d => d["includeInactive"] == "true"), It.IsAny<CancellationToken>()))
                    .ReturnsAsync(new List<CustomFieldDefinitionInfo>());
-            _client.Setup(c => c.PostRawAsync<CustomFieldDefinitionRequest, CustomFieldDefinitionInfo>(Defs, req)).ReturnsAsync(new CustomFieldDefinitionInfo());
-            _client.Setup(c => c.PutRawAsync<CustomFieldDefinitionRequest, CustomFieldDefinitionInfo>($"{Defs}/{id}", req)).ReturnsAsync(new CustomFieldDefinitionInfo());
-            _client.Setup(c => c.PatchRawAsync<CustomFieldDefinitionReorderRequest, List<CustomFieldDefinitionInfo>>($"{Defs}/reorder", reorder)).ReturnsAsync(new List<CustomFieldDefinitionInfo>());
-            _client.Setup(c => c.DeleteAsync($"{Defs}/{id}")).Returns(Task.CompletedTask);
+            _client.Setup(c => c.PostRawAsync<CustomFieldDefinitionRequest, CustomFieldDefinitionInfo>(Defs, req, It.IsAny<CancellationToken>())).ReturnsAsync(new CustomFieldDefinitionInfo());
+            _client.Setup(c => c.PutRawAsync<CustomFieldDefinitionRequest, CustomFieldDefinitionInfo>($"{Defs}/{id}", req, It.IsAny<CancellationToken>())).ReturnsAsync(new CustomFieldDefinitionInfo());
+            _client.Setup(c => c.PatchRawAsync<CustomFieldDefinitionReorderRequest, List<CustomFieldDefinitionInfo>>($"{Defs}/reorder", reorder, It.IsAny<CancellationToken>())).ReturnsAsync(new List<CustomFieldDefinitionInfo>());
+            _client.Setup(c => c.DeleteAsync($"{Defs}/{id}", It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 
             await _sut.ListDefinitionsAsync(true);
             await _sut.CreateDefinitionAsync(req);
@@ -197,7 +198,7 @@ namespace Naty.Core.Tests.V3.Services
         public async Task ActivateAsync_PatchesActivate()
         {
             var id = Guid.NewGuid();
-            _client.Setup(c => c.PatchAsync<object, UserInfoV3>($"api/v3/users/{id}/activate", It.IsAny<object>()))
+            _client.Setup(c => c.PatchAsync<object, UserInfoV3>($"api/v3/users/{id}/activate", It.IsAny<object>(), It.IsAny<CancellationToken>()))
                    .ReturnsAsync(new UserInfoV3 { Id = id });
 
             (await _sut.ActivateAsync(id)).Id.Should().Be(id);
@@ -209,7 +210,7 @@ namespace Naty.Core.Tests.V3.Services
             var id = Guid.NewGuid();
             var target = Guid.NewGuid();
             _client.Setup(c => c.PatchAsync<UserOpenTicketsOptions, UserInfoV3>($"api/v3/users/{id}/deactivate",
-                        It.Is<UserOpenTicketsOptions>(o => o.OpenTicketsAction == "transfer" && o.TargetUserId == target)))
+                        It.Is<UserOpenTicketsOptions>(o => o.OpenTicketsAction == "transfer" && o.TargetUserId == target), It.IsAny<CancellationToken>()))
                    .ReturnsAsync(new UserInfoV3 { Id = id });
 
             await _sut.DeactivateAsync(id, new UserOpenTicketsOptions { OpenTicketsAction = OpenTicketsActions.Transfer, TargetUserId = target });
@@ -221,7 +222,7 @@ namespace Naty.Core.Tests.V3.Services
         public async Task DeleteAsync_WithoutOptions_NoQueryString()
         {
             var id = Guid.NewGuid();
-            _client.Setup(c => c.DeleteAsync<UserDeletionResult>($"api/v3/users/{id}"))
+            _client.Setup(c => c.DeleteAsync<UserDeletionResult>($"api/v3/users/{id}", It.IsAny<CancellationToken>()))
                    .ReturnsAsync(new UserDeletionResult { Id = id, DeletionQueued = true });
 
             (await _sut.DeleteAsync(id)).DeletionQueued.Should().BeTrue();
@@ -232,7 +233,7 @@ namespace Naty.Core.Tests.V3.Services
         {
             var id = Guid.NewGuid();
             var target = Guid.NewGuid();
-            _client.Setup(c => c.DeleteAsync<UserDeletionResult>($"api/v3/users/{id}?openTicketsAction=transfer&targetUserId={target}"))
+            _client.Setup(c => c.DeleteAsync<UserDeletionResult>($"api/v3/users/{id}?openTicketsAction=transfer&targetUserId={target}", It.IsAny<CancellationToken>()))
                    .ReturnsAsync(new UserDeletionResult { Id = id });
 
             await _sut.DeleteAsync(id, new UserOpenTicketsOptions { OpenTicketsAction = "transfer", TargetUserId = target });
@@ -245,7 +246,7 @@ namespace Naty.Core.Tests.V3.Services
         {
             var id = Guid.NewGuid();
             var messages = new Mock<IV3HttpClient>();
-            messages.Setup(c => c.GetAsync<MessageDetailV3>($"api/v3/messages/{id}", null))
+            messages.Setup(c => c.GetAsync<MessageDetailV3>($"api/v3/messages/{id}", null, It.IsAny<CancellationToken>()))
                     .ReturnsAsync(new MessageDetailV3 { Id = id });
 
             var result = await new MessageServiceV3(messages.Object).GetAsync(id);

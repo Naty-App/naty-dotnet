@@ -1,3 +1,4 @@
+using System.Threading;
 using Microsoft.Extensions.Logging;
 using Naty.Core.Interfaces;
 using Naty.Core.Models.V3;
@@ -12,19 +13,19 @@ namespace Naty.Core.Services.V3
         public MediaService(IV3HttpClient client) : base(client) { }
         public MediaService(IV3HttpClient client, ILogger<V3ServiceBase> logger) : base(client, logger) { }
 
-        public Task<IEnumerable<UploadMediaResponse>> UploadAsync(IEnumerable<MediaUploadItem> items)
+        public Task<IEnumerable<UploadMediaResponse>> UploadAsync(IEnumerable<MediaUploadItem> items, CancellationToken cancellationToken = default)
         {
-            return _client.UploadAsync<IEnumerable<UploadMediaResponse>>("api/v3/medias", items);
+            return _client.UploadAsync<IEnumerable<UploadMediaResponse>>("api/v3/medias", items, cancellationToken);
         }
 
-        public Task<UploadMediaResponse> GetAsync(string mediaKey)
+        public Task<UploadMediaResponse> GetAsync(string mediaKey, CancellationToken cancellationToken = default)
         {
-            return _client.GetAsync<UploadMediaResponse>($"api/v3/medias/{mediaKey}", null);
+            return _client.GetAsync<UploadMediaResponse>($"api/v3/medias/{mediaKey}", null, cancellationToken);
         }
 
-        public Task DeleteAsync(string mediaKey)
+        public Task DeleteAsync(string mediaKey, CancellationToken cancellationToken = default)
         {
-            return _client.DeleteAsync($"api/v3/medias/{mediaKey}");
+            return _client.DeleteAsync($"api/v3/medias/{mediaKey}", cancellationToken);
         }
     }
 }

@@ -1,3 +1,4 @@
+using System.Threading;
 using FluentAssertions;
 using Moq;
 using Naty.Core.Exceptions;
@@ -29,7 +30,7 @@ namespace Naty.Core.Tests.V3.Services
             var filter = new TagFilter { Origin = TagOrigin.Ticket, Search = "vip" };
             _mockClient
                 .Setup(c => c.GetPagedAsync<TagInfo>("api/v3/tags", It.Is<Dictionary<string, string>>(
-                    d => d["origin"] == "ticket" && d["search"] == "vip")))
+                    d => d["origin"] == "ticket" && d["search"] == "vip"), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new PaginatedResult<TagInfo> { Data = Array.Empty<TagInfo>() });
 
             // Act
@@ -46,7 +47,7 @@ namespace Naty.Core.Tests.V3.Services
             var request = new TagRequest { Name = "VIP", Color = "#ff0000", Origin = TagOrigin.Contact };
             var expected = new TagInfo { Id = Guid.NewGuid(), Name = "VIP" };
             _mockClient
-                .Setup(c => c.PostAsync<TagRequest, TagInfo>("api/v3/tags", request))
+                .Setup(c => c.PostAsync<TagRequest, TagInfo>("api/v3/tags", request, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(expected);
 
             // Act
@@ -64,7 +65,7 @@ namespace Naty.Core.Tests.V3.Services
             var request = new TagRequest { Name = "VIP Updated", Origin = TagOrigin.Contact };
             var expected = new TagInfo { Id = id, Name = "VIP Updated" };
             _mockClient
-                .Setup(c => c.PutAsync<TagRequest, TagInfo>($"api/v3/tags/{id}", request))
+                .Setup(c => c.PutAsync<TagRequest, TagInfo>($"api/v3/tags/{id}", request, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(expected);
 
             // Act
@@ -80,14 +81,14 @@ namespace Naty.Core.Tests.V3.Services
             // Arrange
             var id = Guid.NewGuid();
             _mockClient
-                .Setup(c => c.DeleteAsync($"api/v3/tags/{id}"))
+                .Setup(c => c.DeleteAsync($"api/v3/tags/{id}", It.IsAny<CancellationToken>()))
                 .Returns(Task.CompletedTask);
 
             // Act
             await _sut.DeleteAsync(id);
 
             // Assert
-            _mockClient.Verify(c => c.DeleteAsync($"api/v3/tags/{id}"), Times.Once);
+            _mockClient.Verify(c => c.DeleteAsync($"api/v3/tags/{id}", It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -96,7 +97,7 @@ namespace Naty.Core.Tests.V3.Services
             // Arrange
             var request = new TagRequest { Name = "VIP", Origin = TagOrigin.Contact };
             _mockClient
-                .Setup(c => c.PostAsync<TagRequest, TagInfo>("api/v3/tags", request))
+                .Setup(c => c.PostAsync<TagRequest, TagInfo>("api/v3/tags", request, It.IsAny<CancellationToken>()))
                 .ThrowsAsync(new NatyApiV3Exception(422, "req-123", "Validation error"));
 
             // Act

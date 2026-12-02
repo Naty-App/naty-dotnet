@@ -1,3 +1,4 @@
+using System.Threading;
 using FluentAssertions;
 using Moq;
 using Naty.Core.Exceptions;
@@ -29,7 +30,7 @@ namespace Naty.Core.Tests.V3.Services
             var filter = new CampaignFilterV3 { Status = CampaignStatus.Active };
             _mockClient
                 .Setup(c => c.GetPagedAsync<CampaignInfoV3>("api/v3/campaigns", It.Is<Dictionary<string, string>>(
-                    d => d["status"] == "ACTIVE")))
+                    d => d["status"] == "ACTIVE"), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new PaginatedResult<CampaignInfoV3> { Data = Array.Empty<CampaignInfoV3>() });
 
             // Act
@@ -46,7 +47,7 @@ namespace Naty.Core.Tests.V3.Services
             var request = new CampaignRequestV3 { Name = "Promo Junho" };
             var expected = new CampaignInfoV3 { Id = Guid.NewGuid(), Name = "Promo Junho" };
             _mockClient
-                .Setup(c => c.PostAsync<CampaignRequestV3, CampaignInfoV3>("api/v3/campaigns", request))
+                .Setup(c => c.PostAsync<CampaignRequestV3, CampaignInfoV3>("api/v3/campaigns", request, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(expected);
 
             // Act
@@ -63,14 +64,14 @@ namespace Naty.Core.Tests.V3.Services
             var request = new CampaignRequestV3 { Name = "Flash Sale" };
             var expected = new CampaignInfoV3 { Id = Guid.NewGuid(), Name = "Flash Sale" };
             _mockClient
-                .Setup(c => c.PostAsync<CampaignRequestV3, CampaignInfoV3>("api/v3/campaigns/instant", request))
+                .Setup(c => c.PostAsync<CampaignRequestV3, CampaignInfoV3>("api/v3/campaigns/instant", request, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(expected);
 
             // Act
             var result = await _sut.CreateInstantAsync(request);
 
             // Assert
-            _mockClient.Verify(c => c.PostAsync<CampaignRequestV3, CampaignInfoV3>("api/v3/campaigns/instant", request), Times.Once);
+            _mockClient.Verify(c => c.PostAsync<CampaignRequestV3, CampaignInfoV3>("api/v3/campaigns/instant", request, It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -79,14 +80,14 @@ namespace Naty.Core.Tests.V3.Services
             // Arrange
             var id = Guid.NewGuid();
             _mockClient
-                .Setup(c => c.PatchAsync<object>($"api/v3/campaigns/{id}/suspend", default(object)))
+                .Setup(c => c.PatchAsync<object>($"api/v3/campaigns/{id}/suspend", default(object), It.IsAny<CancellationToken>()))
                 .Returns(Task.CompletedTask);
 
             // Act
             await _sut.SuspendAsync(id);
 
             // Assert
-            _mockClient.Verify(c => c.PatchAsync<object>($"api/v3/campaigns/{id}/suspend", default(object)), Times.Once);
+            _mockClient.Verify(c => c.PatchAsync<object>($"api/v3/campaigns/{id}/suspend", default(object), It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -95,14 +96,14 @@ namespace Naty.Core.Tests.V3.Services
             // Arrange
             var id = Guid.NewGuid();
             _mockClient
-                .Setup(c => c.PatchAsync<object>($"api/v3/campaigns/{id}/resume", default(object)))
+                .Setup(c => c.PatchAsync<object>($"api/v3/campaigns/{id}/resume", default(object), It.IsAny<CancellationToken>()))
                 .Returns(Task.CompletedTask);
 
             // Act
             await _sut.ResumeAsync(id);
 
             // Assert
-            _mockClient.Verify(c => c.PatchAsync<object>($"api/v3/campaigns/{id}/resume", default(object)), Times.Once);
+            _mockClient.Verify(c => c.PatchAsync<object>($"api/v3/campaigns/{id}/resume", default(object), It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -110,13 +111,13 @@ namespace Naty.Core.Tests.V3.Services
         {
             // Arrange
             var id = Guid.NewGuid();
-            _mockClient.Setup(c => c.DeleteAsync($"api/v3/campaigns/{id}")).Returns(Task.CompletedTask);
+            _mockClient.Setup(c => c.DeleteAsync($"api/v3/campaigns/{id}", It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 
             // Act
             await _sut.DeleteAsync(id);
 
             // Assert
-            _mockClient.Verify(c => c.DeleteAsync($"api/v3/campaigns/{id}"), Times.Once);
+            _mockClient.Verify(c => c.DeleteAsync($"api/v3/campaigns/{id}", It.IsAny<CancellationToken>()), Times.Once);
         }
     }
 }

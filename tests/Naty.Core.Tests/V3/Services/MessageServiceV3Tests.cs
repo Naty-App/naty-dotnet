@@ -1,3 +1,4 @@
+using System.Threading;
 using FluentAssertions;
 using Moq;
 using Naty.Core.Exceptions;
@@ -29,7 +30,7 @@ namespace Naty.Core.Tests.V3.Services
             var request = new SendMessageRequestV3 { TicketId = ticketId, Body = "Hello!" };
             var expected = new MessageInfoV3 { Id = Guid.NewGuid(), Body = "Hello!" };
             _mockClient
-                .Setup(c => c.PostAsync<SendMessageRequestV3, MessageInfoV3>("api/v3/messages", request))
+                .Setup(c => c.PostAsync<SendMessageRequestV3, MessageInfoV3>("api/v3/messages", request, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(expected);
 
             // Act
@@ -37,7 +38,7 @@ namespace Naty.Core.Tests.V3.Services
 
             // Assert
             result.Body.Should().Be("Hello!");
-            _mockClient.Verify(c => c.PostAsync<SendMessageRequestV3, MessageInfoV3>("api/v3/messages", request), Times.Once);
+            _mockClient.Verify(c => c.PostAsync<SendMessageRequestV3, MessageInfoV3>("api/v3/messages", request, It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -53,7 +54,7 @@ namespace Naty.Core.Tests.V3.Services
             };
             var expected = new MessageInfoV3 { Id = Guid.NewGuid(), MediaUrl = "https://files/file123.jpg" };
             _mockClient
-                .Setup(c => c.PostAsync<SendMessageRequestV3, MessageInfoV3>("api/v3/messages", request))
+                .Setup(c => c.PostAsync<SendMessageRequestV3, MessageInfoV3>("api/v3/messages", request, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(expected);
 
             // Act
@@ -69,7 +70,7 @@ namespace Naty.Core.Tests.V3.Services
             // Arrange
             var request = new SendMessageRequestV3 { TicketId = Guid.NewGuid(), Body = "test" };
             _mockClient
-                .Setup(c => c.PostAsync<SendMessageRequestV3, MessageInfoV3>("api/v3/messages", request))
+                .Setup(c => c.PostAsync<SendMessageRequestV3, MessageInfoV3>("api/v3/messages", request, It.IsAny<CancellationToken>()))
                 .ThrowsAsync(new NatyApiV3Exception(422, "req-id", "Ticket is closed"));
 
             // Act
@@ -86,7 +87,7 @@ namespace Naty.Core.Tests.V3.Services
             // Arrange
             var request = new SendMessageRequestV3 { TicketId = Guid.NewGuid(), Body = "test" };
             _mockClient
-                .Setup(c => c.PostAsync<SendMessageRequestV3, MessageInfoV3>("api/v3/messages", request))
+                .Setup(c => c.PostAsync<SendMessageRequestV3, MessageInfoV3>("api/v3/messages", request, It.IsAny<CancellationToken>()))
                 .ThrowsAsync(new NatyHttpRequestException("Connection refused", new System.Net.Http.HttpRequestException("Connection refused")));
 
             // Act

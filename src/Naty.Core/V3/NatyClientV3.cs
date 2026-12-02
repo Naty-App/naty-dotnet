@@ -1,3 +1,4 @@
+using System.Threading;
 using Microsoft.Extensions.Logging;
 using Naty.Core.Interfaces;
 using Naty.Core.Services.V3;
@@ -49,9 +50,9 @@ namespace Naty.Core.V3
             MetaTemplates = new MetaTemplateService(client, serviceLogger);
         }
 
-        public System.Threading.Tasks.Task<Naty.Core.Models.V3.HealthInfo> GetHealthAsync()
+        public System.Threading.Tasks.Task<Naty.Core.Models.V3.HealthInfo> GetHealthAsync(CancellationToken cancellationToken = default)
         {
-            return _client.GetAsync<Naty.Core.Models.V3.HealthInfo>("api/v3", null);
+            return _client.GetAsync<Naty.Core.Models.V3.HealthInfo>("api/v3", null, cancellationToken);
         }
     }
 }

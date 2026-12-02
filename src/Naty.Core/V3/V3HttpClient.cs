@@ -13,6 +13,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Naty.Core.V3
@@ -77,23 +78,23 @@ namespace Naty.Core.V3
 
         private readonly bool _ownsHttpClient = true;
 
-        public async Task<T> GetAsync<T>(string path, Dictionary<string, string> queryParams) where T : class
+        public async Task<T> GetAsync<T>(string path, Dictionary<string, string> queryParams, CancellationToken cancellationToken = default) where T : class
         {
             var uri = BuildUri(path, queryParams);
-            var envelope = await SendAndReadAsync<V3DataResponse<T>>(() => new HttpRequestMessage(HttpMethod.Get, uri));
+            var envelope = await SendAndReadAsync<V3DataResponse<T>>(() => new HttpRequestMessage(HttpMethod.Get, uri), cancellationToken: cancellationToken);
             return envelope == null ? null : envelope.Data;
         }
 
-        public Task<TEnvelope> GetEnvelopeAsync<TEnvelope>(string path, Dictionary<string, string> queryParams) where TEnvelope : class
+        public Task<TEnvelope> GetEnvelopeAsync<TEnvelope>(string path, Dictionary<string, string> queryParams, CancellationToken cancellationToken = default) where TEnvelope : class
         {
             var uri = BuildUri(path, queryParams);
-            return SendAndReadAsync<TEnvelope>(() => new HttpRequestMessage(HttpMethod.Get, uri));
+            return SendAndReadAsync<TEnvelope>(() => new HttpRequestMessage(HttpMethod.Get, uri), cancellationToken: cancellationToken);
         }
 
-        public async Task<PaginatedResult<T>> GetPagedAsync<T>(string path, Dictionary<string, string> queryParams) where T : class
+        public async Task<PaginatedResult<T>> GetPagedAsync<T>(string path, Dictionary<string, string> queryParams, CancellationToken cancellationToken = default) where T : class
         {
             var uri = BuildUri(path, queryParams);
-            var envelope = await SendAndReadAsync<V3PagedDataResponse<T>>(() => new HttpRequestMessage(HttpMethod.Get, uri));
+            var envelope = await SendAndReadAsync<V3PagedDataResponse<T>>(() => new HttpRequestMessage(HttpMethod.Get, uri), cancellationToken: cancellationToken);
             if (envelope == null)
                 return new PaginatedResult<T> { Data = Array.Empty<T>() };
 
@@ -112,63 +113,63 @@ namespace Naty.Core.V3
             };
         }
 
-        public Task<T> PostAsync<TBody, T>(string path, TBody body) where T : class
+        public Task<T> PostAsync<TBody, T>(string path, TBody body, CancellationToken cancellationToken = default) where T : class
         {
-            return PostAsync<TBody, T>(path, body, null);
+            return PostAsync<TBody, T>(path, body, null, cancellationToken);
         }
 
-        public async Task<T> PostAsync<TBody, T>(string path, TBody body, Dictionary<string, string> headers) where T : class
+        public async Task<T> PostAsync<TBody, T>(string path, TBody body, Dictionary<string, string> headers, CancellationToken cancellationToken = default) where T : class
         {
             var envelope = await SendAndReadAsync<V3DataResponse<T>>(() =>
             {
                 var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = SerializeBody(body) };
                 ApplyHeaders(request, headers);
                 return request;
-            });
+            }, cancellationToken: cancellationToken);
             return envelope == null ? null : envelope.Data;
         }
 
-        public Task PostAsync<TBody>(string path, TBody body)
+        public Task PostAsync<TBody>(string path, TBody body, CancellationToken cancellationToken = default)
         {
-            return SendAsync(() => new HttpRequestMessage(HttpMethod.Post, path) { Content = SerializeBody(body) });
+            return SendAsync(() => new HttpRequestMessage(HttpMethod.Post, path) { Content = SerializeBody(body) }, cancellationToken: cancellationToken);
         }
 
-        public async Task<T> PutAsync<TBody, T>(string path, TBody body) where T : class
+        public async Task<T> PutAsync<TBody, T>(string path, TBody body, CancellationToken cancellationToken = default) where T : class
         {
             var envelope = await SendAndReadAsync<V3DataResponse<T>>(
-                () => new HttpRequestMessage(HttpMethod.Put, path) { Content = SerializeBody(body) });
+                () => new HttpRequestMessage(HttpMethod.Put, path) { Content = SerializeBody(body) }, cancellationToken: cancellationToken);
             return envelope == null ? null : envelope.Data;
         }
 
-        public async Task<T> PatchAsync<TBody, T>(string path, TBody body) where T : class
+        public async Task<T> PatchAsync<TBody, T>(string path, TBody body, CancellationToken cancellationToken = default) where T : class
         {
             var envelope = await SendAndReadAsync<V3DataResponse<T>>(
-                () => new HttpRequestMessage(new HttpMethod("PATCH"), path) { Content = SerializeBody(body) });
+                () => new HttpRequestMessage(new HttpMethod("PATCH"), path) { Content = SerializeBody(body) }, cancellationToken: cancellationToken);
             return envelope == null ? null : envelope.Data;
         }
 
-        public Task PatchAsync<TBody>(string path, TBody body)
+        public Task PatchAsync<TBody>(string path, TBody body, CancellationToken cancellationToken = default)
         {
-            return SendAsync(() => new HttpRequestMessage(new HttpMethod("PATCH"), path) { Content = SerializeBody(body) });
+            return SendAsync(() => new HttpRequestMessage(new HttpMethod("PATCH"), path) { Content = SerializeBody(body) }, cancellationToken: cancellationToken);
         }
 
-        public Task DeleteAsync(string path)
+        public Task DeleteAsync(string path, CancellationToken cancellationToken = default)
         {
-            return SendAsync(() => new HttpRequestMessage(HttpMethod.Delete, path));
+            return SendAsync(() => new HttpRequestMessage(HttpMethod.Delete, path), cancellationToken: cancellationToken);
         }
 
-        public async Task<T> DeleteAsync<T>(string path) where T : class
+        public async Task<T> DeleteAsync<T>(string path, CancellationToken cancellationToken = default) where T : class
         {
-            var envelope = await SendAndReadAsync<V3DataResponse<T>>(() => new HttpRequestMessage(HttpMethod.Delete, path));
+            var envelope = await SendAndReadAsync<V3DataResponse<T>>(() => new HttpRequestMessage(HttpMethod.Delete, path), cancellationToken: cancellationToken);
             return envelope == null ? null : envelope.Data;
         }
 
-        public Task<T> UploadAsync<T>(string path, IEnumerable<MediaUploadItem> items) where T : class
+        public Task<T> UploadAsync<T>(string path, IEnumerable<MediaUploadItem> items, CancellationToken cancellationToken = default) where T : class
         {
-            return UploadAsync<T>(path, "media", items);
+            return UploadAsync<T>(path, "media", items, cancellationToken);
         }
 
-        public async Task<T> UploadAsync<T>(string path, string fieldName, IEnumerable<MediaUploadItem> items) where T : class
+        public async Task<T> UploadAsync<T>(string path, string fieldName, IEnumerable<MediaUploadItem> items, CancellationToken cancellationToken = default) where T : class
         {
             // Upload streams are consumed by the first attempt, so uploads are never retried automatically.
             var envelope = await SendAndReadAsync<V3DataResponse<T>>(() =>
@@ -181,29 +182,29 @@ namespace Naty.Core.V3
                     multipart.Add(fileContent, fieldName, item.FileName);
                 }
                 return new HttpRequestMessage(HttpMethod.Post, path) { Content = multipart };
-            }, retryable: false);
+            }, retryable: false, cancellationToken: cancellationToken);
             return envelope == null ? null : envelope.Data;
         }
 
-        public Task<T> GetRawAsync<T>(string path, Dictionary<string, string> queryParams) where T : class
+        public Task<T> GetRawAsync<T>(string path, Dictionary<string, string> queryParams, CancellationToken cancellationToken = default) where T : class
         {
             var uri = BuildUri(path, queryParams);
-            return SendAndReadAsync<T>(() => new HttpRequestMessage(HttpMethod.Get, uri));
+            return SendAndReadAsync<T>(() => new HttpRequestMessage(HttpMethod.Get, uri), cancellationToken: cancellationToken);
         }
 
-        public Task<T> PostRawAsync<TBody, T>(string path, TBody body) where T : class
+        public Task<T> PostRawAsync<TBody, T>(string path, TBody body, CancellationToken cancellationToken = default) where T : class
         {
-            return SendAndReadAsync<T>(() => new HttpRequestMessage(HttpMethod.Post, path) { Content = SerializeBody(body) });
+            return SendAndReadAsync<T>(() => new HttpRequestMessage(HttpMethod.Post, path) { Content = SerializeBody(body) }, cancellationToken: cancellationToken);
         }
 
-        public Task<T> PutRawAsync<TBody, T>(string path, TBody body) where T : class
+        public Task<T> PutRawAsync<TBody, T>(string path, TBody body, CancellationToken cancellationToken = default) where T : class
         {
-            return SendAndReadAsync<T>(() => new HttpRequestMessage(HttpMethod.Put, path) { Content = SerializeBody(body) });
+            return SendAndReadAsync<T>(() => new HttpRequestMessage(HttpMethod.Put, path) { Content = SerializeBody(body) }, cancellationToken: cancellationToken);
         }
 
-        public Task<T> PatchRawAsync<TBody, T>(string path, TBody body) where T : class
+        public Task<T> PatchRawAsync<TBody, T>(string path, TBody body, CancellationToken cancellationToken = default) where T : class
         {
-            return SendAndReadAsync<T>(() => new HttpRequestMessage(new HttpMethod("PATCH"), path) { Content = SerializeBody(body) });
+            return SendAndReadAsync<T>(() => new HttpRequestMessage(new HttpMethod("PATCH"), path) { Content = SerializeBody(body) }, cancellationToken: cancellationToken);
         }
 
         public void Dispose()
@@ -257,9 +258,9 @@ namespace Naty.Core.V3
             }
         }
 
-        private async Task<T> SendAndReadAsync<T>(Func<HttpRequestMessage> requestFactory, bool retryable = true)
+        private async Task<T> SendAndReadAsync<T>(Func<HttpRequestMessage> requestFactory, bool retryable = true, CancellationToken cancellationToken = default)
         {
-            using (var response = await SendWithRetryAsync(requestFactory, retryable))
+            using (var response = await SendWithRetryAsync(requestFactory, retryable, cancellationToken))
             {
                 var json = await response.Content.ReadAsStringAsync();
                 if (string.IsNullOrWhiteSpace(json))
@@ -269,22 +270,23 @@ namespace Naty.Core.V3
             }
         }
 
-        private async Task SendAsync(Func<HttpRequestMessage> requestFactory, bool retryable = true)
+        private async Task SendAsync(Func<HttpRequestMessage> requestFactory, bool retryable = true, CancellationToken cancellationToken = default)
         {
-            using (await SendWithRetryAsync(requestFactory, retryable))
+            using (await SendWithRetryAsync(requestFactory, retryable, cancellationToken))
             {
             }
         }
 
         /// <summary>Sends the request, retrying HTTP 429 up to <see cref="V3HttpClientOptions.MaxRetries"/> times.</summary>
-        private async Task<HttpResponseMessage> SendWithRetryAsync(Func<HttpRequestMessage> requestFactory, bool retryable)
+        private async Task<HttpResponseMessage> SendWithRetryAsync(Func<HttpRequestMessage> requestFactory, bool retryable, CancellationToken cancellationToken)
         {
             var attempt = 0;
             while (true)
             {
                 try
                 {
-                    return await SendOnceAsync(requestFactory());
+                    cancellationToken.ThrowIfCancellationRequested();
+                    return await SendOnceAsync(requestFactory(), cancellationToken);
                 }
                 catch (MaxRequestPerHourException ex)
                     when (retryable && attempt < _options.MaxRetries && ex.RetryAfter <= _options.MaxRetryDelay)
@@ -293,19 +295,19 @@ namespace Naty.Core.V3
                     var delay = ex.RetryAfter > TimeSpan.Zero ? ex.RetryAfter : _options.DefaultRetryDelay;
                     _logger?.LogWarning("Rate limited (429). Retry {Attempt}/{Max} in {DelayMs}ms",
                         attempt, _options.MaxRetries, (int)delay.TotalMilliseconds);
-                    await Task.Delay(delay);
+                    await Task.Delay(delay, cancellationToken);
                 }
             }
         }
 
-        private async Task<HttpResponseMessage> SendOnceAsync(HttpRequestMessage request)
+        private async Task<HttpResponseMessage> SendOnceAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             var sw = Stopwatch.StartNew();
             HttpResponseMessage response = null;
             try
             {
                 _logger?.LogDebug("[{Method}] {Uri}: sending", request.Method, request.RequestUri);
-                response = await _httpClient.SendAsync(request);
+                response = await _httpClient.SendAsync(request, cancellationToken);
                 sw.Stop();
                 _logger?.LogDebug("[{Method}] {Uri}: {StatusCode} ({ElapsedMs}ms)",
                     request.Method, request.RequestUri, (int)response.StatusCode, sw.ElapsedMilliseconds);

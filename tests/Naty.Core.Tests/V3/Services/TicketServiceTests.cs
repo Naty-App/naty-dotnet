@@ -1,3 +1,4 @@
+using System.Threading;
 using FluentAssertions;
 using Moq;
 using Naty.Core.Exceptions;
@@ -29,7 +30,7 @@ namespace Naty.Core.Tests.V3.Services
             var filter = new TicketFilter { Status = TicketStatusV3.Open };
             _mockClient
                 .Setup(c => c.GetPagedAsync<TicketInfo>("api/v3/tickets", It.Is<Dictionary<string, string>>(
-                    d => d["status"] == "OPEN")))
+                    d => d["status"] == "OPEN"), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new PaginatedResult<TicketInfo> { Data = Array.Empty<TicketInfo>() });
 
             // Act
@@ -46,7 +47,7 @@ namespace Naty.Core.Tests.V3.Services
             var id = Guid.NewGuid();
             var expected = new TicketInfo { Id = id, Status = TicketStatusV3.Open };
             _mockClient
-                .Setup(c => c.GetAsync<TicketInfo>($"api/v3/tickets/{id}", null))
+                .Setup(c => c.GetAsync<TicketInfo>($"api/v3/tickets/{id}", null, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(expected);
 
             // Act
@@ -64,7 +65,7 @@ namespace Naty.Core.Tests.V3.Services
             var request = new TicketRequest { ContactId = contactId, Status = TicketStatusV3.Open };
             var expected = new TicketInfo { Id = Guid.NewGuid(), ContactId = contactId };
             _mockClient
-                .Setup(c => c.PostAsync<TicketRequest, TicketInfo>("api/v3/tickets", request))
+                .Setup(c => c.PostAsync<TicketRequest, TicketInfo>("api/v3/tickets", request, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(expected);
 
             // Act
@@ -82,7 +83,7 @@ namespace Naty.Core.Tests.V3.Services
             var request = new TicketPatchRequest { Status = TicketStatusV3.Closed };
             var expected = new TicketInfo { Id = id, Status = TicketStatusV3.Closed };
             _mockClient
-                .Setup(c => c.PatchAsync<TicketPatchRequest, TicketInfo>($"api/v3/tickets/{id}", request))
+                .Setup(c => c.PatchAsync<TicketPatchRequest, TicketInfo>($"api/v3/tickets/{id}", request, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(expected);
 
             // Act
@@ -101,7 +102,7 @@ namespace Naty.Core.Tests.V3.Services
             _mockClient
                 .Setup(c => c.GetPagedAsync<MessageInfoV3>(
                     $"api/v3/tickets/{ticketId}/messages",
-                    It.Is<Dictionary<string, string>>(d => d["orderDir"] == "desc" && d["limit"] == "50")))
+                    It.Is<Dictionary<string, string>>(d => d["orderDir"] == "desc" && d["limit"] == "50"), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new PaginatedResult<MessageInfoV3> { Data = Array.Empty<MessageInfoV3>() });
 
             // Act
@@ -111,7 +112,7 @@ namespace Naty.Core.Tests.V3.Services
             result.Should().NotBeNull();
             _mockClient.Verify(c => c.GetPagedAsync<MessageInfoV3>(
                 $"api/v3/tickets/{ticketId}/messages",
-                It.IsAny<Dictionary<string, string>>()), Times.Once);
+                It.IsAny<Dictionary<string, string>>(), It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -120,7 +121,7 @@ namespace Naty.Core.Tests.V3.Services
             // Arrange
             var id = Guid.NewGuid();
             _mockClient
-                .Setup(c => c.GetAsync<TicketInfo>($"api/v3/tickets/{id}", null))
+                .Setup(c => c.GetAsync<TicketInfo>($"api/v3/tickets/{id}", null, It.IsAny<CancellationToken>()))
                 .ThrowsAsync(new NatyApiV3Exception(404, "req-id", "Ticket not found"));
 
             // Act

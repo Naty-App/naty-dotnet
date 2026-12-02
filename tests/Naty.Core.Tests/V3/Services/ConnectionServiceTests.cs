@@ -1,3 +1,4 @@
+using System.Threading;
 using FluentAssertions;
 using Moq;
 using Naty.Core.Exceptions;
@@ -32,7 +33,7 @@ namespace Naty.Core.Tests.V3.Services
                 Pagination = new PaginationInfo { Total = 1, Limit = 10, Page = 1 }
             };
             _mockClient
-                .Setup(c => c.GetPagedAsync<ConnectionInfo>("api/v3/connections", It.IsAny<Dictionary<string, string>>()))
+                .Setup(c => c.GetPagedAsync<ConnectionInfo>("api/v3/connections", It.IsAny<Dictionary<string, string>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(expected);
 
             // Act
@@ -42,7 +43,7 @@ namespace Naty.Core.Tests.V3.Services
             result.Should().Be(expected);
             _mockClient.Verify(c => c.GetPagedAsync<ConnectionInfo>(
                 "api/v3/connections",
-                It.IsAny<Dictionary<string, string>>()), Times.Once);
+                It.IsAny<Dictionary<string, string>>(), It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -52,7 +53,7 @@ namespace Naty.Core.Tests.V3.Services
             var filter = new ConnectionFilter { Status = ConnectionStatus.Connected, Page = 1, Limit = 20 };
             _mockClient
                 .Setup(c => c.GetPagedAsync<ConnectionInfo>("api/v3/connections", It.Is<Dictionary<string, string>>(
-                    d => d["status"] == "CONNECTED" && d["page"] == "1" && d["limit"] == "20")))
+                    d => d["status"] == "CONNECTED" && d["page"] == "1" && d["limit"] == "20"), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new PaginatedResult<ConnectionInfo> { Data = Array.Empty<ConnectionInfo>() });
 
             // Act
@@ -63,7 +64,7 @@ namespace Naty.Core.Tests.V3.Services
             _mockClient.Verify(c => c.GetPagedAsync<ConnectionInfo>(
                 "api/v3/connections",
                 It.Is<Dictionary<string, string>>(d =>
-                    d["status"] == "CONNECTED" && d["page"] == "1" && d["limit"] == "20")), Times.Once);
+                    d["status"] == "CONNECTED" && d["page"] == "1" && d["limit"] == "20"), It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -73,7 +74,7 @@ namespace Naty.Core.Tests.V3.Services
             var id = Guid.NewGuid();
             var expected = new ConnectionInfo { Id = id, Name = "WhatsApp 1" };
             _mockClient
-                .Setup(c => c.GetAsync<ConnectionInfo>($"api/v3/connections/{id}", null))
+                .Setup(c => c.GetAsync<ConnectionInfo>($"api/v3/connections/{id}", null, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(expected);
 
             // Act
@@ -89,14 +90,14 @@ namespace Naty.Core.Tests.V3.Services
             // Arrange
             var id = Guid.NewGuid();
             _mockClient
-                .Setup(c => c.PostAsync<object>($"api/v3/connections/{id}/restart", default(object)))
+                .Setup(c => c.PostAsync<object>($"api/v3/connections/{id}/restart", default(object), It.IsAny<CancellationToken>()))
                 .Returns(Task.CompletedTask);
 
             // Act
             await _sut.RestartAsync(id);
 
             // Assert
-            _mockClient.Verify(c => c.PostAsync<object>($"api/v3/connections/{id}/restart", default(object)), Times.Once);
+            _mockClient.Verify(c => c.PostAsync<object>($"api/v3/connections/{id}/restart", default(object), It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -105,7 +106,7 @@ namespace Naty.Core.Tests.V3.Services
             // Arrange
             var id = Guid.NewGuid();
             _mockClient
-                .Setup(c => c.GetAsync<ConnectionInfo>($"api/v3/connections/{id}", null))
+                .Setup(c => c.GetAsync<ConnectionInfo>($"api/v3/connections/{id}", null, It.IsAny<CancellationToken>()))
                 .ThrowsAsync(new NatyApiV3Exception(404, "req-123", "Connection not found"));
 
             // Act
@@ -121,7 +122,7 @@ namespace Naty.Core.Tests.V3.Services
         {
             // Arrange
             _mockClient
-                .Setup(c => c.GetPagedAsync<ConnectionInfo>(It.IsAny<string>(), It.IsAny<Dictionary<string, string>>()))
+                .Setup(c => c.GetPagedAsync<ConnectionInfo>(It.IsAny<string>(), It.IsAny<Dictionary<string, string>>(), It.IsAny<CancellationToken>()))
                 .ThrowsAsync(new NatyHttpRequestException("Network error", new System.Net.Http.HttpRequestException("Network error")));
 
             // Act
