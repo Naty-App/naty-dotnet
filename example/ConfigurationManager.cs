@@ -16,6 +16,9 @@ namespace Naty.Example.Cli
             _configuration = new ConfigurationBuilder()
                 .SetBasePath(basePath)
                 .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+                // Keep secrets out of the repo: appsettings.local.json (git-ignored) or NATY_NatySettings__JwtToken=...
+                .AddJsonFile("appsettings.local.json", optional: true, reloadOnChange: true)
+                .AddEnvironmentVariables(prefix: "NATY_")
                 .Build();
 
             _appSettings = new AppSettings();

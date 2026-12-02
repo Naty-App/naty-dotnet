@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+using System.Threading;
+using Microsoft.Extensions.Logging;
 using Naty.Core.Enums;
 using Naty.Core.Interfaces;
 using Naty.Core.Models;
@@ -33,27 +34,27 @@ namespace Naty.Core.Services
         }
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<WhatsappResponse>> ListAsync()
+        public async Task<IEnumerable<WhatsappResponse>> ListAsync(CancellationToken cancellationToken = default)
         {
-            return await _whatsappService.ListAsync();
+            return await _whatsappService.ListAsync(cancellationToken);
         }
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<WhatsappResponse>> ListAsync(IRequestOptions options)
+        public async Task<IEnumerable<WhatsappResponse>> ListAsync(IRequestOptions options, CancellationToken cancellationToken = default)
         {
-            return await _whatsappService.ListAsync(options);
+            return await _whatsappService.ListAsync(options, cancellationToken);
         }
 
         /// <inheritdoc/>
-        public async Task<StartWhatsappResponse> StartConnectionAsync(Guid whatsappId)
+        public async Task<StartWhatsappResponse> StartConnectionAsync(Guid whatsappId, CancellationToken cancellationToken = default)
         {
-            return await _whatsappService.StartConnectionAsync(whatsappId);
+            return await _whatsappService.StartConnectionAsync(whatsappId, cancellationToken);
         }
 
         /// <inheritdoc/>
-        public async Task<StartWhatsappResponse> StartConnectionAsync(Guid whatsappId, IRequestOptions options)
+        public async Task<StartWhatsappResponse> StartConnectionAsync(Guid whatsappId, IRequestOptions options, CancellationToken cancellationToken = default)
         {
-            return await _whatsappService.StartConnectionAsync(whatsappId, options);
+            return await _whatsappService.StartConnectionAsync(whatsappId, options, cancellationToken);
         }
     }
 }

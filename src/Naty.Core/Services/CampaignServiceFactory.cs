@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+using System.Threading;
+using Microsoft.Extensions.Logging;
 using Naty.Core.Enums;
 using Naty.Core.Interfaces;
 using Naty.Core.Models;
@@ -34,75 +35,75 @@ namespace Naty.Core.Services
         }
 
         /// <inheritdoc/>
-        public async Task<CampaignResponse> CreateAsync(CampaignRequest request)
+        public async Task<CampaignResponse> CreateAsync(CampaignRequest request, CancellationToken cancellationToken = default)
         {
-            return await _campaignService.CreateAsync(request);
+            return await _campaignService.CreateAsync(request, cancellationToken);
         }
 
         /// <inheritdoc/>
-        public async Task<CampaignResponse> CreateAsync(CampaignRequest request, CampaignRequestOptions options)
+        public async Task<CampaignResponse> CreateAsync(CampaignRequest request, CampaignRequestOptions options, CancellationToken cancellationToken = default)
         {
-            return await _campaignService.CreateAsync(request, options);
+            return await _campaignService.CreateAsync(request, options, cancellationToken);
         }
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<CampaignSummaryResponse>> GetSummaryAsync(Guid campaignId)
+        public async Task<IEnumerable<CampaignSummaryResponse>> GetSummaryAsync(Guid campaignId, CancellationToken cancellationToken = default)
         {
-            return await _campaignService.GetSummaryAsync(campaignId);
+            return await _campaignService.GetSummaryAsync(campaignId, cancellationToken);
         }
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<CampaignSummaryResponse>> GetSummaryAsync(Guid campaignId, IRequestOptions options)
+        public async Task<IEnumerable<CampaignSummaryResponse>> GetSummaryAsync(Guid campaignId, IRequestOptions options, CancellationToken cancellationToken = default)
         {
-            return await _campaignService.GetSummaryAsync(campaignId, options);
+            return await _campaignService.GetSummaryAsync(campaignId, options, cancellationToken);
         }
 
         /// <inheritdoc/>
-        public async Task<StartCampaignResponse> StartAsync(Guid campaignId)
+        public async Task<StartCampaignResponse> StartAsync(Guid campaignId, CancellationToken cancellationToken = default)
         {
-            return await _campaignService.StartAsync(campaignId);
+            return await _campaignService.StartAsync(campaignId, cancellationToken);
         }
 
         /// <inheritdoc/>
-        public async Task<StartCampaignResponse> StartAsync(Guid campaignId, IRequestOptions options)
+        public async Task<StartCampaignResponse> StartAsync(Guid campaignId, IRequestOptions options, CancellationToken cancellationToken = default)
         {
-            return await _campaignService.StartAsync(campaignId, options);
+            return await _campaignService.StartAsync(campaignId, options, cancellationToken);
         }
 
         /// <inheritdoc/>
-        public async Task<SuspendCampaignResponse> SuspendAsync(Guid campaignId)
+        public async Task<SuspendCampaignResponse> SuspendAsync(Guid campaignId, CancellationToken cancellationToken = default)
         {
-            return await _campaignService.SuspendAsync(campaignId);
+            return await _campaignService.SuspendAsync(campaignId, cancellationToken);
         }
 
         /// <inheritdoc/>
-        public async Task<SuspendCampaignResponse> SuspendAsync(Guid campaignId, IRequestOptions options)
+        public async Task<SuspendCampaignResponse> SuspendAsync(Guid campaignId, IRequestOptions options, CancellationToken cancellationToken = default)
         {
-            return await _campaignService.SuspendAsync(campaignId, options);
+            return await _campaignService.SuspendAsync(campaignId, options, cancellationToken);
         }
 
         /// <inheritdoc/>
-        public async Task<CampaignResponse> CreateInstantlyAsync(CampaignRequest request)
+        public async Task<CampaignResponse> CreateInstantlyAsync(CampaignRequest request, CancellationToken cancellationToken = default)
         {
-            return await _campaignService.CreateInstantlyAsync(request);
+            return await _campaignService.CreateInstantlyAsync(request, cancellationToken);
         }
 
         /// <inheritdoc/>
-        public async Task<CampaignResponse> CreateInstantlyAsync(CampaignRequest request, CampaignRequestOptions options)
+        public async Task<CampaignResponse> CreateInstantlyAsync(CampaignRequest request, CampaignRequestOptions options, CancellationToken cancellationToken = default)
         {
-            return await _campaignService.CreateInstantlyAsync(request, options);
+            return await _campaignService.CreateInstantlyAsync(request, options, cancellationToken);
         }
 
         /// <inheritdoc/>
-        public async Task<DeleteCampaignResponse> DeleteAsync(Guid campaignId)
+        public async Task<DeleteCampaignResponse> DeleteAsync(Guid campaignId, CancellationToken cancellationToken = default)
         {
-            return await _campaignService.DeleteAsync(campaignId);
+            return await _campaignService.DeleteAsync(campaignId, cancellationToken);
         }
 
         /// <inheritdoc/>
-        public async Task<DeleteCampaignResponse> DeleteAsync(Guid campaignId, IRequestOptions options)
+        public async Task<DeleteCampaignResponse> DeleteAsync(Guid campaignId, IRequestOptions options, CancellationToken cancellationToken = default)
         {
-            return await _campaignService.DeleteAsync(campaignId, options);
+            return await _campaignService.DeleteAsync(campaignId, options, cancellationToken);
         }
     }
 }

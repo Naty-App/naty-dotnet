@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+using System.Threading;
+using Microsoft.Extensions.Logging;
 using Naty.Core.Enums;
 using Naty.Core.Interfaces;
 using Naty.Core.Models;
@@ -34,15 +35,15 @@ namespace Naty.Core.Services
         }
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<QueueResponse>> ListAsync()
+        public async Task<IEnumerable<QueueResponse>> ListAsync(CancellationToken cancellationToken = default)
         {
-            return await _queueService.ListAsync();
+            return await _queueService.ListAsync(cancellationToken);
         }
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<QueueResponse>> ListAsync(IRequestOptions options)
+        public async Task<IEnumerable<QueueResponse>> ListAsync(IRequestOptions options, CancellationToken cancellationToken = default)
         {
-            return await _queueService.ListAsync(options);
+            return await _queueService.ListAsync(options, cancellationToken);
         }
     }
 }

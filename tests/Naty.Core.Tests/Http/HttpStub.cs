@@ -16,6 +16,9 @@ namespace Naty.Core.Tests.Http
 
         public List<RecordedRequest> Requests { get; } = new List<RecordedRequest>();
 
+        /// <summary>Cancellation tokens received by the handler, one per request.</summary>
+        public List<System.Threading.CancellationToken> Tokens { get; } = new List<System.Threading.CancellationToken>();
+
         public StubHandler Enqueue(Func<HttpRequestMessage, HttpResponseMessage> response)
         {
             _responses.Enqueue(response);
@@ -32,6 +35,8 @@ namespace Naty.Core.Tests.Http
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
+            Tokens.Add(ct);
+            ct.ThrowIfCancellationRequested();
             Requests.Add(new RecordedRequest
             {
                 Method = request.Method.Method,

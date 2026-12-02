@@ -1,3 +1,4 @@
+using System.Threading;
 using Naty.Core.Models;
 using System.Threading.Tasks;
 
@@ -7,9 +8,12 @@ namespace Naty.Core.Services.Interfaces
     public interface ILangchainConfigService
     {
         /// <summary>Requires the <c>read:langchain-config</c> scope.</summary>
-        Task<LangchainConfigResponse> GetAsync();
+        /// <param name="cancellationToken">A token to cancel the operation.</param>
+        Task<LangchainConfigResponse> GetAsync(CancellationToken cancellationToken = default);
 
         /// <summary>Requires the <c>update:langchain-config</c> scope.</summary>
-        Task<LangchainConfigResponse> UpdateAsync(UpdateLangchainConfigRequest request);
+        /// <param name="request">The fields to change; properties left null are not sent.</param>
+        /// <param name="cancellationToken">A token to cancel the operation.</param>
+        Task<LangchainConfigResponse> UpdateAsync(UpdateLangchainConfigRequest request, CancellationToken cancellationToken = default);
     }
 }

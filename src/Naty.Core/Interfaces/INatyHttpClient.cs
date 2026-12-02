@@ -1,4 +1,5 @@
-﻿using Naty.Core.V2.Requests.Commons;
+using System.Threading;
+using Naty.Core.V2.Requests.Commons;
 using Naty.Core.V2.Requests.CreateCampaign;
 using Naty.Core.V2.Requests.CreateCampaignInstantly;
 using Naty.Core.V2.Requests.DeleteCampaign;
@@ -21,23 +22,23 @@ namespace Naty.Core.Interfaces
 {
     public interface INatyHttpClient : IDisposable
     {
-        Task<Response<CreateCampaignResponse>> CreateCampaignAsync(CreateCampaignRequest campaign);
-        Task<Response<CreateCampaignInstantlyResponse>> CreateCampaignInstantlyAsync(CreateCampaignRequest campaign);
-        Task<Response<DeleteCampaignResponse>> DeleteCampaignAsync(Guid campaignId);
-        Task<Response<GetCampaignSummaryResponse[]>> GetCampaignSummaryAsync(Guid campaignId);
-        Task<Response<ListChannelResponse[]>> ListChannelAsync();
-        Task<Response<ListQueuesRequest[]>> ListQueuesAsync();
-        Task<Response<ListUsersResponse[]>> ListUsersAsync();
-        Task<Response<ListWhatsappResponse[]>> ListWhatsappsAsync();
-        Task<Response<SendMessageResponse[]>> SendMessageAsync(SendMessageRequest message);
-        Task<Response<SendMessageInstatlyResponse[]>> SendMessageInstatlyAsync(SendMessageInstatlyRequest message);
-        Task<Response<StartCampaignResponse>> StartCampaignAsync(Guid campaignId);
-        Task<Response<StartWhatsappResponse>> StartWhatsappConnectionAsync(Guid whatsappId);
-        Task<Response<SuspendCampaignResponse>> SuspendCampaignAsync(Guid campaignId);
-        Task<Response<UploadMediasResponse>> UploadMedias(IEnumerable<UploadMediasRequest> medias);
+        Task<Response<CreateCampaignResponse>> CreateCampaignAsync(CreateCampaignRequest campaign, CancellationToken cancellationToken = default);
+        Task<Response<CreateCampaignInstantlyResponse>> CreateCampaignInstantlyAsync(CreateCampaignRequest campaign, CancellationToken cancellationToken = default);
+        Task<Response<DeleteCampaignResponse>> DeleteCampaignAsync(Guid campaignId, CancellationToken cancellationToken = default);
+        Task<Response<GetCampaignSummaryResponse[]>> GetCampaignSummaryAsync(Guid campaignId, CancellationToken cancellationToken = default);
+        Task<Response<ListChannelResponse[]>> ListChannelAsync(CancellationToken cancellationToken = default);
+        Task<Response<ListQueuesRequest[]>> ListQueuesAsync(CancellationToken cancellationToken = default);
+        Task<Response<ListUsersResponse[]>> ListUsersAsync(CancellationToken cancellationToken = default);
+        Task<Response<ListWhatsappResponse[]>> ListWhatsappsAsync(CancellationToken cancellationToken = default);
+        Task<Response<SendMessageResponse[]>> SendMessageAsync(SendMessageRequest message, CancellationToken cancellationToken = default);
+        Task<Response<SendMessageInstatlyResponse[]>> SendMessageInstatlyAsync(SendMessageInstatlyRequest message, CancellationToken cancellationToken = default);
+        Task<Response<StartCampaignResponse>> StartCampaignAsync(Guid campaignId, CancellationToken cancellationToken = default);
+        Task<Response<StartWhatsappResponse>> StartWhatsappConnectionAsync(Guid whatsappId, CancellationToken cancellationToken = default);
+        Task<Response<SuspendCampaignResponse>> SuspendCampaignAsync(Guid campaignId, CancellationToken cancellationToken = default);
+        Task<Response<UploadMediasResponse>> UploadMedias(IEnumerable<UploadMediasRequest> medias, CancellationToken cancellationToken = default);
 
         // /api/v2/config returns the payload directly (no Response<T> wrapper).
-        Task<Naty.Core.Models.LangchainConfigResponse> GetLangchainConfigAsync();
-        Task<Naty.Core.Models.LangchainConfigResponse> UpdateLangchainConfigAsync(Naty.Core.Models.UpdateLangchainConfigRequest request);
+        Task<Naty.Core.Models.LangchainConfigResponse> GetLangchainConfigAsync(CancellationToken cancellationToken = default);
+        Task<Naty.Core.Models.LangchainConfigResponse> UpdateLangchainConfigAsync(Naty.Core.Models.UpdateLangchainConfigRequest request, CancellationToken cancellationToken = default);
     }
 }

@@ -1,4 +1,5 @@
-﻿using Naty.Core.Exceptions;
+using System.Threading;
+using Naty.Core.Exceptions;
 using Naty.Core.Interfaces;
 using Naty.Core.Models;
 using System.Collections.Generic;
@@ -17,7 +18,8 @@ namespace Naty.Core.Services.Interfaces
         /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
         /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
         /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
-        Task<IEnumerable<MessageResponse>> SendAsync(MessageRequest request);
+        /// <param name="cancellationToken">A token to cancel the operation.</param>
+        Task<IEnumerable<MessageResponse>> SendAsync(MessageRequest request, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Sends a message asynchronously using the provided message request and additional options.
@@ -29,7 +31,8 @@ namespace Naty.Core.Services.Interfaces
         /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
         /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
         /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
-        Task<IEnumerable<MessageResponse>> SendAsync(MessageRequest request, IRequestOptions options);
+        /// <param name="cancellationToken">A token to cancel the operation.</param>
+        Task<IEnumerable<MessageResponse>> SendAsync(MessageRequest request, IRequestOptions options, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Sends multiple messages asynchronously using the provided collection of message requests.
@@ -40,7 +43,8 @@ namespace Naty.Core.Services.Interfaces
         /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
         /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
         /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
-        Task<IEnumerable<MessagesResponse>> BulkSendAsync(IEnumerable<MessageRequest> request);
+        /// <param name="cancellationToken">A token to cancel the operation.</param>
+        Task<IEnumerable<MessagesResponse>> BulkSendAsync(IEnumerable<MessageRequest> request, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Sends multiple messages asynchronously using the provided collection of message requests and additional options.
@@ -52,6 +56,7 @@ namespace Naty.Core.Services.Interfaces
         /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
         /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
         /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
-        Task<IEnumerable<MessagesResponse>> BulkSendAsync(IEnumerable<MessageRequest> request, IRequestOptions options);
+        /// <param name="cancellationToken">A token to cancel the operation.</param>
+        Task<IEnumerable<MessagesResponse>> BulkSendAsync(IEnumerable<MessageRequest> request, IRequestOptions options, CancellationToken cancellationToken = default);
     }
 }

@@ -123,6 +123,29 @@ You should see the main menu:
 
 ---
 
+## Smoke test against a real environment (non-interactive)
+
+Use this to validate the SDK's contract (models, pagination, error format, cancellation) against a **homologation** environment. Keep the token out of the repo:
+
+```powershell
+$env:NATY_NatySettings__BaseUrl  = "https://<your-homologation-host>"
+$env:NATY_NatySettings__JwtToken = "<token>"      # or put it in appsettings.local.json (git-ignored)
+
+dotnet run -- --smoke                    # READ-ONLY: ~30 checks, nothing is changed
+dotnet run -- --smoke --write            # + scenario that creates and then deletes its own data
+dotnet run -- --smoke --write --yes      # same, without the confirmation prompt (CI)
+dotnet run -- --smoke --timeout 300      # overall timeout in seconds (default 180); Ctrl+C also cancels
+```
+
+| Mode | What it does |
+|---|---|
+| `--smoke` | Health, usage, list + get for connections, channels, queues, users, tags, contacts, tickets, campaigns, templates, webhooks; contact attachments, custom fields, ticket messages and message detail; V2 lists and AI config; and a cancelled-token check |
+| `--write` | Creates a tag, a custom-field group and definition, and a contact (named `sdk-smoke-<timestamp>`); patches it, blocks/unblocks, archives/unarchives, uploads/lists/deletes an attachment; then removes everything. **It never sends messages or campaigns.** |
+
+Every check prints `PASS`, `FAIL` or `SKIP` (empty list, or a token without the required scope). A `FAIL` shows either the contract violation found (for example *"nested 'contact' missing"*) or the API error (`HTTP 400 VALIDATION_ERROR: ... [field: message] (requestId ...)`) so it can be matched with the backend logs. Exit code: `0` all passed, `1` at least one failure, `2` not run (missing token or confirmation).
+
+Operations added to the interactive menu: users (activate / deactivate / delete), contacts (block, unblock, archive, unarchive, attachments, custom fields), message detail, Meta templates, health check, and V2 AI configuration.
+
 ## Available Operations
 
 | Menu | Option | Description |
