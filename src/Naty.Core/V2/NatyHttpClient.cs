@@ -56,6 +56,13 @@ namespace Naty.Core.V2
             _logger?.LogInformation("NatyHttpClient initialized with base URL: {BaseUrl}", baseURL);
         }
 
+        /// <summary>Uses a caller-supplied <see cref="HttpClient"/> (e.g. from IHttpClientFactory). BaseAddress and Authorization must already be configured.</summary>
+        public NatyHttpClient(HttpClient httpClient, ILogger<NatyHttpClient> logger = null)
+        {
+            _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
+            _logger = logger;
+        }
+
         private void EnsureValidResponse(HttpResponseMessage response)
         {
             _logger?.LogDebug("[{Method}] - {Uri}: Response Status {StatusCode}",
@@ -419,6 +426,48 @@ namespace Naty.Core.V2
             catch (Exception)
             {
                 throw;
+            }
+        }
+
+        public async Task<Naty.Core.Models.LangchainConfigResponse> GetLangchainConfigAsync()
+        {
+            using (var request = new HttpRequestMessage(HttpMethod.Get, "api/v2/config"))
+            {
+                return await SendRawAsync<Naty.Core.Models.LangchainConfigResponse>(request);
+            }
+        }
+
+        public async Task<Naty.Core.Models.LangchainConfigResponse> UpdateLangchainConfigAsync(Naty.Core.Models.UpdateLangchainConfigRequest config)
+        {
+            using (var request = new HttpRequestMessage(HttpMethod.Put, "api/v2/config"))
+            {
+                request.Content = new StringContent(JsonSerializer.Serialize(config, new JsonSerializerOptions
+                {
+                    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+                }), Encoding.UTF8, "application/json");
+                return await SendRawAsync<Naty.Core.Models.LangchainConfigResponse>(request);
+            }
+        }
+
+        private async Task<T> SendRawAsync<T>(HttpRequestMessage request) where T : class
+        {
+            try
+            {
+                using (var response = await SendRequestAsync(request))
+                {
+                    var body = await response.Content.ReadAsStringAsync();
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        throw new NatyHttpRequestException(
+                            $"[{request.Method.Method}] - {request.RequestUri}: HTTP {(int)response.StatusCode} {body}");
+                    }
+
+                    return JsonSerializer.Deserialize<T>(body);
+                }
+            }
+            catch (HttpRequestException httpEx) when (!(httpEx is NatyHttpRequestException))
+            {
+                throw new NatyHttpRequestException(request, httpEx);
             }
         }
 

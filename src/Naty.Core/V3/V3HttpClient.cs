@@ -6,6 +6,7 @@ using Naty.Core.V3.Internal;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -16,10 +17,24 @@ using System.Threading.Tasks;
 
 namespace Naty.Core.V3
 {
+    /// <summary>Tuning knobs for <see cref="V3HttpClient"/>.</summary>
+    public sealed class V3HttpClientOptions
+    {
+        /// <summary>How many times a request rejected with HTTP 429 is retried. 0 disables retries. Default: 1.</summary>
+        public int MaxRetries { get; set; } = 1;
+
+        /// <summary>Longest wait honoured between retries. If the server asks for more, the 429 is raised immediately. Default: 60s.</summary>
+        public TimeSpan MaxRetryDelay { get; set; } = TimeSpan.FromSeconds(60);
+
+        /// <summary>Wait used when a 429 carries no Retry-After information. Default: 5s.</summary>
+        public TimeSpan DefaultRetryDelay { get; set; } = TimeSpan.FromSeconds(5);
+    }
+
     public sealed class V3HttpClient : IV3HttpClient
     {
         private readonly HttpClient _httpClient;
         private readonly ILogger<V3HttpClient> _logger;
+        private readonly V3HttpClientOptions _options;
 
         private static readonly JsonSerializerOptions SerializeOptions = new JsonSerializerOptions
         {
@@ -38,43 +53,47 @@ namespace Naty.Core.V3
         }
 
         public V3HttpClient(Uri baseUrl, string jwtToken, ILogger<V3HttpClient> logger)
+            : this(baseUrl, jwtToken, logger, null)
+        {
+        }
+
+        public V3HttpClient(Uri baseUrl, string jwtToken, ILogger<V3HttpClient> logger, V3HttpClientOptions options)
         {
             _logger = logger;
+            _options = options ?? new V3HttpClientOptions();
             _httpClient = new HttpClient { BaseAddress = baseUrl };
             _httpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", jwtToken);
         }
 
-        /// <summary>Uses a caller-supplied <see cref="HttpClient"/> (e.g. from IHttpClientFactory). BaseAddress and Authorization must already be configured.</summary>
-        public V3HttpClient(HttpClient httpClient, ILogger<V3HttpClient> logger = null)
+        /// <summary>Uses a caller-supplied <see cref="HttpClient"/> (e.g. from IHttpClientFactory). BaseAddress and Authorization must already be configured. The client is not disposed by <see cref="Dispose"/>.</summary>
+        public V3HttpClient(HttpClient httpClient, ILogger<V3HttpClient> logger = null, V3HttpClientOptions options = null)
         {
             _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
             _logger = logger;
+            _options = options ?? new V3HttpClientOptions();
+            _ownsHttpClient = false;
         }
+
+        private readonly bool _ownsHttpClient = true;
 
         public async Task<T> GetAsync<T>(string path, Dictionary<string, string> queryParams) where T : class
         {
             var uri = BuildUri(path, queryParams);
-            var request = new HttpRequestMessage(HttpMethod.Get, uri);
-            var response = await SendAsync(request);
-            var envelope = await DeserializeAsync<V3DataResponse<T>>(response);
+            var envelope = await SendAndReadAsync<V3DataResponse<T>>(() => new HttpRequestMessage(HttpMethod.Get, uri));
             return envelope.Data;
         }
 
-        public async Task<TEnvelope> GetEnvelopeAsync<TEnvelope>(string path, Dictionary<string, string> queryParams) where TEnvelope : class
+        public Task<TEnvelope> GetEnvelopeAsync<TEnvelope>(string path, Dictionary<string, string> queryParams) where TEnvelope : class
         {
             var uri = BuildUri(path, queryParams);
-            var request = new HttpRequestMessage(HttpMethod.Get, uri);
-            var response = await SendAsync(request);
-            return await DeserializeAsync<TEnvelope>(response);
+            return SendAndReadAsync<TEnvelope>(() => new HttpRequestMessage(HttpMethod.Get, uri));
         }
 
         public async Task<PaginatedResult<T>> GetPagedAsync<T>(string path, Dictionary<string, string> queryParams) where T : class
         {
             var uri = BuildUri(path, queryParams);
-            var request = new HttpRequestMessage(HttpMethod.Get, uri);
-            var response = await SendAsync(request);
-            var envelope = await DeserializeAsync<V3PagedDataResponse<T>>(response);
+            var envelope = await SendAndReadAsync<V3PagedDataResponse<T>>(() => new HttpRequestMessage(HttpMethod.Get, uri));
             return new PaginatedResult<T>
             {
                 Data = envelope.Data,
@@ -87,74 +106,54 @@ namespace Naty.Core.V3
             };
         }
 
-        public async Task<T> PostAsync<TBody, T>(string path, TBody body) where T : class
+        public Task<T> PostAsync<TBody, T>(string path, TBody body) where T : class
         {
-            return await PostAsync<TBody, T>(path, body, null);
+            return PostAsync<TBody, T>(path, body, null);
         }
 
         public async Task<T> PostAsync<TBody, T>(string path, TBody body, Dictionary<string, string> headers) where T : class
         {
-            var request = new HttpRequestMessage(HttpMethod.Post, path)
+            var envelope = await SendAndReadAsync<V3DataResponse<T>>(() =>
             {
-                Content = SerializeBody(body)
-            };
-            ApplyHeaders(request, headers);
-            var response = await SendAsync(request);
-            var envelope = await DeserializeAsync<V3DataResponse<T>>(response);
+                var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = SerializeBody(body) };
+                ApplyHeaders(request, headers);
+                return request;
+            });
             return envelope.Data;
         }
 
-        public async Task PostAsync<TBody>(string path, TBody body)
+        public Task PostAsync<TBody>(string path, TBody body)
         {
-            var request = new HttpRequestMessage(HttpMethod.Post, path)
-            {
-                Content = SerializeBody(body)
-            };
-            await SendAsync(request);
+            return SendAsync(() => new HttpRequestMessage(HttpMethod.Post, path) { Content = SerializeBody(body) });
         }
 
         public async Task<T> PutAsync<TBody, T>(string path, TBody body) where T : class
         {
-            var request = new HttpRequestMessage(HttpMethod.Put, path)
-            {
-                Content = SerializeBody(body)
-            };
-            var response = await SendAsync(request);
-            var envelope = await DeserializeAsync<V3DataResponse<T>>(response);
+            var envelope = await SendAndReadAsync<V3DataResponse<T>>(
+                () => new HttpRequestMessage(HttpMethod.Put, path) { Content = SerializeBody(body) });
             return envelope.Data;
         }
 
         public async Task<T> PatchAsync<TBody, T>(string path, TBody body) where T : class
         {
-            var request = new HttpRequestMessage(new HttpMethod("PATCH"), path)
-            {
-                Content = SerializeBody(body)
-            };
-            var response = await SendAsync(request);
-            var envelope = await DeserializeAsync<V3DataResponse<T>>(response);
+            var envelope = await SendAndReadAsync<V3DataResponse<T>>(
+                () => new HttpRequestMessage(new HttpMethod("PATCH"), path) { Content = SerializeBody(body) });
             return envelope.Data;
         }
 
-        public async Task PatchAsync<TBody>(string path, TBody body)
+        public Task PatchAsync<TBody>(string path, TBody body)
         {
-            var request = new HttpRequestMessage(new HttpMethod("PATCH"), path)
-            {
-                Content = SerializeBody(body)
-            };
-            await SendAsync(request);
+            return SendAsync(() => new HttpRequestMessage(new HttpMethod("PATCH"), path) { Content = SerializeBody(body) });
         }
 
-        public async Task DeleteAsync(string path)
+        public Task DeleteAsync(string path)
         {
-            var request = new HttpRequestMessage(HttpMethod.Delete, path);
-            await SendAsync(request);
+            return SendAsync(() => new HttpRequestMessage(HttpMethod.Delete, path));
         }
 
         public async Task<T> DeleteAsync<T>(string path) where T : class
         {
-            var request = new HttpRequestMessage(HttpMethod.Delete, path);
-            var response = await SendAsync(request);
-            var envelope = await DeserializeAsync<V3DataResponse<T>>(response);
+            var envelope = await SendAndReadAsync<V3DataResponse<T>>(() => new HttpRequestMessage(HttpMethod.Delete, path));
             return envelope.Data;
         }
 
@@ -165,49 +164,47 @@ namespace Naty.Core.V3
 
         public async Task<T> UploadAsync<T>(string path, string fieldName, IEnumerable<MediaUploadItem> items) where T : class
         {
-            var request = new HttpRequestMessage(HttpMethod.Post, path);
-            var multipart = new MultipartFormDataContent();
-            foreach (var item in items)
+            // Upload streams are consumed by the first attempt, so uploads are never retried automatically.
+            var envelope = await SendAndReadAsync<V3DataResponse<T>>(() =>
             {
-                var fileContent = new StreamContent(item.Content);
-                fileContent.Headers.ContentType = MediaTypeHeaderValue.Parse(item.ContentType);
-                multipart.Add(fileContent, fieldName, item.FileName);
-            }
-            request.Content = multipart;
-            var response = await SendAsync(request);
-            var envelope = await DeserializeAsync<V3DataResponse<T>>(response);
+                var multipart = new MultipartFormDataContent();
+                foreach (var item in items)
+                {
+                    var fileContent = new StreamContent(item.Content);
+                    fileContent.Headers.ContentType = MediaTypeHeaderValue.Parse(item.ContentType);
+                    multipart.Add(fileContent, fieldName, item.FileName);
+                }
+                return new HttpRequestMessage(HttpMethod.Post, path) { Content = multipart };
+            }, retryable: false);
             return envelope.Data;
         }
 
-        public async Task<T> GetRawAsync<T>(string path, Dictionary<string, string> queryParams) where T : class
+        public Task<T> GetRawAsync<T>(string path, Dictionary<string, string> queryParams) where T : class
         {
-            var request = new HttpRequestMessage(HttpMethod.Get, BuildUri(path, queryParams));
-            var response = await SendAsync(request);
-            return await DeserializeAsync<T>(response);
+            var uri = BuildUri(path, queryParams);
+            return SendAndReadAsync<T>(() => new HttpRequestMessage(HttpMethod.Get, uri));
         }
 
-        public async Task<T> PostRawAsync<TBody, T>(string path, TBody body) where T : class
+        public Task<T> PostRawAsync<TBody, T>(string path, TBody body) where T : class
         {
-            var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = SerializeBody(body) };
-            var response = await SendAsync(request);
-            return await DeserializeAsync<T>(response);
+            return SendAndReadAsync<T>(() => new HttpRequestMessage(HttpMethod.Post, path) { Content = SerializeBody(body) });
         }
 
-        public async Task<T> PutRawAsync<TBody, T>(string path, TBody body) where T : class
+        public Task<T> PutRawAsync<TBody, T>(string path, TBody body) where T : class
         {
-            var request = new HttpRequestMessage(HttpMethod.Put, path) { Content = SerializeBody(body) };
-            var response = await SendAsync(request);
-            return await DeserializeAsync<T>(response);
+            return SendAndReadAsync<T>(() => new HttpRequestMessage(HttpMethod.Put, path) { Content = SerializeBody(body) });
         }
 
-        public async Task<T> PatchRawAsync<TBody, T>(string path, TBody body) where T : class
+        public Task<T> PatchRawAsync<TBody, T>(string path, TBody body) where T : class
         {
-            var request = new HttpRequestMessage(new HttpMethod("PATCH"), path) { Content = SerializeBody(body) };
-            var response = await SendAsync(request);
-            return await DeserializeAsync<T>(response);
+            return SendAndReadAsync<T>(() => new HttpRequestMessage(new HttpMethod("PATCH"), path) { Content = SerializeBody(body) });
         }
 
-        public void Dispose() => _httpClient?.Dispose();
+        public void Dispose()
+        {
+            if (_ownsHttpClient)
+                _httpClient?.Dispose();
+        }
 
         private static string BuildUri(string path, Dictionary<string, string> queryParams)
         {
@@ -215,19 +212,27 @@ namespace Naty.Core.V3
                 return path;
 
             var sb = new StringBuilder(path);
-            sb.Append('?');
+            var separator = '?';
             foreach (var kvp in queryParams)
             {
+                if (kvp.Value == null)
+                    continue;
+
+                sb.Append(separator);
                 sb.Append(Uri.EscapeDataString(kvp.Key));
                 sb.Append('=');
                 sb.Append(Uri.EscapeDataString(kvp.Value));
-                sb.Append('&');
+                separator = '&';
             }
-            return sb.ToString().TrimEnd('&');
+            return sb.ToString();
         }
 
+        /// <summary>Serializes the body as JSON; a null body is sent as no content rather than the literal "null".</summary>
         private static StringContent SerializeBody<T>(T body)
         {
+            if (body == null)
+                return null;
+
             return new StringContent(
                 JsonSerializer.Serialize(body, SerializeOptions),
                 Encoding.UTF8,
@@ -246,13 +251,52 @@ namespace Naty.Core.V3
             }
         }
 
-        private async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request)
+        private async Task<T> SendAndReadAsync<T>(Func<HttpRequestMessage> requestFactory, bool retryable = true)
+        {
+            using (var response = await SendWithRetryAsync(requestFactory, retryable))
+            {
+                var json = await response.Content.ReadAsStringAsync();
+                return JsonSerializer.Deserialize<T>(json, DeserializeOptions);
+            }
+        }
+
+        private async Task SendAsync(Func<HttpRequestMessage> requestFactory, bool retryable = true)
+        {
+            using (await SendWithRetryAsync(requestFactory, retryable))
+            {
+            }
+        }
+
+        /// <summary>Sends the request, retrying HTTP 429 up to <see cref="V3HttpClientOptions.MaxRetries"/> times.</summary>
+        private async Task<HttpResponseMessage> SendWithRetryAsync(Func<HttpRequestMessage> requestFactory, bool retryable)
+        {
+            var attempt = 0;
+            while (true)
+            {
+                try
+                {
+                    return await SendOnceAsync(requestFactory());
+                }
+                catch (MaxRequestPerHourException ex)
+                    when (retryable && attempt < _options.MaxRetries && ex.RetryAfter <= _options.MaxRetryDelay)
+                {
+                    attempt++;
+                    var delay = ex.RetryAfter > TimeSpan.Zero ? ex.RetryAfter : _options.DefaultRetryDelay;
+                    _logger?.LogWarning("Rate limited (429). Retry {Attempt}/{Max} in {DelayMs}ms",
+                        attempt, _options.MaxRetries, (int)delay.TotalMilliseconds);
+                    await Task.Delay(delay);
+                }
+            }
+        }
+
+        private async Task<HttpResponseMessage> SendOnceAsync(HttpRequestMessage request)
         {
             var sw = Stopwatch.StartNew();
+            HttpResponseMessage response = null;
             try
             {
                 _logger?.LogDebug("[{Method}] {Uri}: sending", request.Method, request.RequestUri);
-                var response = await _httpClient.SendAsync(request);
+                response = await _httpClient.SendAsync(request);
                 sw.Stop();
                 _logger?.LogDebug("[{Method}] {Uri}: {StatusCode} ({ElapsedMs}ms)",
                     request.Method, request.RequestUri, (int)response.StatusCode, sw.ElapsedMilliseconds);
@@ -262,7 +306,17 @@ namespace Naty.Core.V3
             }
             catch (HttpRequestException httpEx)
             {
+                response?.Dispose();
                 throw new NatyHttpRequestException(request, httpEx);
+            }
+            catch
+            {
+                response?.Dispose();
+                throw;
+            }
+            finally
+            {
+                request.Dispose();
             }
         }
 
@@ -287,15 +341,56 @@ namespace Naty.Core.V3
             var message = errorResponse?.Message ?? response.ReasonPhrase ?? $"HTTP {statusCode}";
 
             if (statusCode == 429)
-                throw new MaxRequestPerHourException(message, 0, 0, DateTime.UtcNow);
+                throw BuildRateLimitException(response, message);
 
             throw new NatyApiV3Exception(statusCode, requestId, message);
         }
 
-        private static async Task<T> DeserializeAsync<T>(HttpResponseMessage response)
+        private static MaxRequestPerHourException BuildRateLimitException(HttpResponseMessage response, string message)
         {
-            var json = await response.Content.ReadAsStringAsync();
-            return JsonSerializer.Deserialize<T>(json, DeserializeOptions);
+            var limit = ReadIntHeader(response, "X-Rate-Limit-Limit");
+            var remaining = ReadIntHeader(response, "X-Rate-Limit-Remaining");
+
+            var retryAfter = TimeSpan.Zero;
+            var retryAfterSeconds = ReadIntHeader(response, "X-Rate-Limit-Retry-After");
+            if (retryAfterSeconds > 0)
+            {
+                retryAfter = TimeSpan.FromSeconds(retryAfterSeconds);
+            }
+            else if (response.Headers.RetryAfter != null)
+            {
+                retryAfter = response.Headers.RetryAfter.Delta
+                    ?? (response.Headers.RetryAfter.Date.HasValue
+                        ? response.Headers.RetryAfter.Date.Value - DateTimeOffset.UtcNow
+                        : TimeSpan.Zero);
+                if (retryAfter < TimeSpan.Zero) retryAfter = TimeSpan.Zero;
+            }
+
+            var reset = DateTime.UtcNow + retryAfter;
+            if (response.Headers.TryGetValues("X-Rate-Limit-Reset", out var resetValues))
+            {
+                // Sent as a JS Date string, e.g. "Tue Jan 05 2027 10:00:00 GMT+0000".
+                var raw = resetValues.FirstOrDefault();
+                if (raw != null && DateTime.TryParseExact(
+                        raw.Replace("GMT+0000", "GMT+00:00"),
+                        "ddd MMM dd yyyy HH:mm:ss 'GMT'zzz",
+                        CultureInfo.InvariantCulture,
+                        DateTimeStyles.AdjustToUniversal,
+                        out var parsed))
+                {
+                    reset = parsed;
+                }
+            }
+
+            return new MaxRequestPerHourException(message, limit, remaining, reset, retryAfter);
+        }
+
+        private static int ReadIntHeader(HttpResponseMessage response, string name)
+        {
+            return response.Headers.TryGetValues(name, out var values)
+                && int.TryParse(values.FirstOrDefault(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var number)
+                ? number
+                : 0;
         }
     }
 }

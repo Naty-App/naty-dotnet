@@ -42,7 +42,7 @@ namespace Naty.Core.Services
         /// <inheritdoc/>
         public async Task<IEnumerable<QueueResponse>> ListAsync(IRequestOptions options)
         {
-            return await ListAsync(options);
+            return await _queueService.ListAsync(options);
         }
     }
 }

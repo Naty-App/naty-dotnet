@@ -7,6 +7,8 @@ namespace Naty.Core.V3
 {
     public sealed class NatyClientV3 : INatyClientV3
     {
+        private readonly IV3HttpClient _client;
+
         public IConnectionService Connections { get; }
         public IChannelServiceV3 Channels { get; }
         public IQueueServiceV3 Queues { get; }
@@ -29,6 +31,7 @@ namespace Naty.Core.V3
 
         public NatyClientV3(IV3HttpClient client, ILogger<V3ServiceBase> serviceLogger)
         {
+            _client = client;
             Connections = new ConnectionService(client, serviceLogger);
             Channels = new ChannelServiceV3(client, serviceLogger);
             Queues = new QueueServiceV3(client, serviceLogger);
@@ -44,6 +47,11 @@ namespace Naty.Core.V3
             Webhooks = new WebhookService(client, serviceLogger);
             ChatFlow = new ChatFlowService(client, serviceLogger);
             MetaTemplates = new MetaTemplateService(client, serviceLogger);
+        }
+
+        public System.Threading.Tasks.Task<Naty.Core.Models.V3.HealthInfo> GetHealthAsync()
+        {
+            return _client.GetAsync<Naty.Core.Models.V3.HealthInfo>("api/v3", null);
         }
     }
 }

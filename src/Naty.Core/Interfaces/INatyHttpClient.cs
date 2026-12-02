@@ -35,5 +35,9 @@ namespace Naty.Core.Interfaces
         Task<Response<StartWhatsappResponse>> StartWhatsappConnectionAsync(Guid whatsappId);
         Task<Response<SuspendCampaignResponse>> SuspendCampaignAsync(Guid campaignId);
         Task<Response<UploadMediasResponse>> UploadMedias(IEnumerable<UploadMediasRequest> medias);
+
+        // /api/v2/config returns the payload directly (no Response<T> wrapper).
+        Task<Naty.Core.Models.LangchainConfigResponse> GetLangchainConfigAsync();
+        Task<Naty.Core.Models.LangchainConfigResponse> UpdateLangchainConfigAsync(Naty.Core.Models.UpdateLangchainConfigRequest request);
     }
 }

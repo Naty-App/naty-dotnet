@@ -2,15 +2,30 @@ using System;
 
 namespace Naty.Core.Models.V3
 {
+    /// <summary>
+    /// Message as returned by <c>POST /messages</c> (identified by <see cref="MessageId"/>) and by
+    /// <c>GET /tickets/{id}/messages</c> (identified by <see cref="Id"/>, with <see cref="Timestamp"/>).
+    /// </summary>
     public class MessageInfoV3
     {
         public Guid Id { get; set; }
+        public Guid MessageId { get; set; }
+        public Guid? TicketId { get; set; }
         public string Body { get; set; }
-        public string MediaKey { get; set; }
+        public bool FromMe { get; set; }
+        public string Number { get; set; }
+        public string MediaUrl { get; set; }
         public string MediaType { get; set; }
         public bool IsNote { get; set; }
-        public string Ack { get; set; }
+        /// <summary>Numeric delivery status as sent by the API.</summary>
+        public int? Ack { get; set; }
+        public string AckLabel { get; set; }
         public DateTime CreatedAt { get; set; }
+        public DateTime? Timestamp { get; set; }
+
+        /// <summary>Never returned by the API; use <see cref="MediaUrl"/>.</summary>
+        [Obsolete("The API returns 'mediaUrl'. Use MediaUrl instead.")]
+        public string MediaKey { get; set; }
     }
 
     /// <summary>Full message detail returned by <c>GET /api/v3/messages/{id}</c>.</summary>

@@ -47,10 +47,13 @@ namespace Naty.Core
             UserService = new UserServiceFactory(apiVersion, _client, settings, serviceBaseLogger);
             WhatsappService = new WhatsappServiceFactory(apiVersion, _client, settings, serviceBaseLogger);
 
+            LangchainConfigService = new Services.V2.LangchainConfigService(_client);
+
             var v3HttpClient = new V3HttpClient(
                 new Uri(_settings.BaseUrl),
                 _settings.JwtToken,
-                loggerFactory?.CreateLogger<V3HttpClient>());
+                loggerFactory?.CreateLogger<V3HttpClient>(),
+                new V3HttpClientOptions { MaxRetries = Math.Max(0, _settings.Retry) });
             var v3ServiceLogger = loggerFactory?.CreateLogger<Services.V3.V3ServiceBase>();
             V3 = new NatyClientV3(v3HttpClient, v3ServiceLogger);
 
@@ -78,6 +81,9 @@ namespace Naty.Core
 
         /// <inheritdoc/>
         public IWhatsappService WhatsappService { get; }
+
+        /// <inheritdoc/>
+        public ILangchainConfigService LangchainConfigService { get; }
 
         /// <inheritdoc/>
         public INatyClientV3 V3 { get; }
