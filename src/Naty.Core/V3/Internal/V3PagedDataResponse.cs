@@ -24,5 +24,14 @@ namespace Naty.Core.V3.Internal
 
         [JsonPropertyName("page")]
         public int Page { get; set; }
+
+        [JsonPropertyName("totalPages")]
+        public int TotalPages { get; set; }
+
+        [JsonPropertyName("hasNextPage")]
+        public bool HasNextPage { get; set; }
+
+        [JsonPropertyName("hasPrevPage")]
+        public bool HasPrevPage { get; set; }
     }
 }

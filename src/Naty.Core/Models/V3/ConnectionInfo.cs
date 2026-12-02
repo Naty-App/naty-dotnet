@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 
 namespace Naty.Core.Models.V3
 {
@@ -12,8 +11,9 @@ namespace Naty.Core.Models.V3
         public string Provider { get; set; }
         public bool IsDefault { get; set; }
         public Guid? ChannelId { get; set; }
-        public string? CompanyCode { get; set; }
-        public int? Battery { get; set; }
+        public string CompanyCode { get; set; }
+        /// <summary>Battery level as reported by the device (the API sends a string).</summary>
+        public string Battery { get; set; }
         public bool? Plugged { get; set; }
         public DateTime CreatedAt { get; set; }
     }

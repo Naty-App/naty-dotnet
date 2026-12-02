@@ -13,5 +13,8 @@ namespace Naty.Core.Models.V3
         public int Total { get; set; }
         public int Limit { get; set; }
         public int Page { get; set; }
+        public int TotalPages { get; set; }
+        public bool HasNextPage { get; set; }
+        public bool HasPrevPage { get; set; }
     }
 }

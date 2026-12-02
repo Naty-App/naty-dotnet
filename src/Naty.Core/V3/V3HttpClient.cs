@@ -102,6 +102,9 @@ namespace Naty.Core.V3
                     Total = envelope.Pagination.Total,
                     Limit = envelope.Pagination.Limit,
                     Page = envelope.Pagination.Page,
+                    TotalPages = envelope.Pagination.TotalPages,
+                    HasNextPage = envelope.Pagination.HasNextPage,
+                    HasPrevPage = envelope.Pagination.HasPrevPage,
                 }
             };
         }
@@ -338,12 +341,16 @@ namespace Naty.Core.V3
             }
 
             var requestId = errorResponse?.RequestId;
-            var message = errorResponse?.Message ?? response.ReasonPhrase ?? $"HTTP {statusCode}";
+            var message = errorResponse?.Error?.Message ?? response.ReasonPhrase ?? $"HTTP {statusCode}";
 
             if (statusCode == 429)
                 throw BuildRateLimitException(response, message);
 
-            throw new NatyApiV3Exception(statusCode, requestId, message);
+            var details = errorResponse?.Error?.Details?
+                .Select(d => new NatyApiErrorDetail(d.Field, d.Message))
+                .ToList();
+
+            throw new NatyApiV3Exception(statusCode, requestId, message, errorResponse?.Error?.Code, details);
         }
 
         private static MaxRequestPerHourException BuildRateLimitException(HttpResponseMessage response, string message)
