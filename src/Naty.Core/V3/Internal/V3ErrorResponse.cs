@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace Naty.Core.V3.Internal
@@ -20,16 +21,8 @@ namespace Naty.Core.V3.Internal
         [JsonPropertyName("message")]
         public string Message { get; set; }
 
+        /// <summary>Kept raw so an unexpected shape (strings, objects) never loses code/message/requestId.</summary>
         [JsonPropertyName("details")]
-        public V3ErrorDetailWire[] Details { get; set; }
-    }
-
-    internal class V3ErrorDetailWire
-    {
-        [JsonPropertyName("field")]
-        public string Field { get; set; }
-
-        [JsonPropertyName("message")]
-        public string Message { get; set; }
+        public JsonElement Details { get; set; }
     }
 }

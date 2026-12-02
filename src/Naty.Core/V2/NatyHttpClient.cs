@@ -34,6 +34,11 @@ namespace Naty.Core.V2
     {
         private readonly HttpClient _httpClient;
         private readonly ILogger<NatyHttpClient> _logger;
+        private readonly bool _ownsHttpClient = true;
+        private static readonly JsonSerializerOptions IgnoreNullOptions = new JsonSerializerOptions
+        {
+            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+        };
 
         public NatyHttpClient(Uri baseURL) : this(baseURL, string.Empty, null)
         {
@@ -61,6 +66,7 @@ namespace Naty.Core.V2
         {
             _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
             _logger = logger;
+            _ownsHttpClient = false;
         }
 
         private void EnsureValidResponse(HttpResponseMessage response)
@@ -441,10 +447,7 @@ namespace Naty.Core.V2
         {
             using (var request = new HttpRequestMessage(HttpMethod.Put, "api/v2/config"))
             {
-                request.Content = new StringContent(JsonSerializer.Serialize(config, new JsonSerializerOptions
-                {
-                    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
-                }), Encoding.UTF8, "application/json");
+                request.Content = new StringContent(JsonSerializer.Serialize(config, IgnoreNullOptions), Encoding.UTF8, "application/json");
                 return await SendRawAsync<Naty.Core.Models.LangchainConfigResponse>(request);
             }
         }
@@ -462,7 +465,7 @@ namespace Naty.Core.V2
                             $"[{request.Method.Method}] - {request.RequestUri}: HTTP {(int)response.StatusCode} {body}");
                     }
 
-                    return JsonSerializer.Deserialize<T>(body);
+                    return string.IsNullOrWhiteSpace(body) ? null : JsonSerializer.Deserialize<T>(body);
                 }
             }
             catch (HttpRequestException httpEx) when (!(httpEx is NatyHttpRequestException))
@@ -473,7 +476,8 @@ namespace Naty.Core.V2
 
         public void Dispose()
         {
-            _httpClient?.Dispose();
+            if (_ownsHttpClient)
+                _httpClient?.Dispose();
         }
     }
 }

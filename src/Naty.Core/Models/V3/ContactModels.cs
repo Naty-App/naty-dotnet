@@ -1,4 +1,5 @@
 using System;
+using System.Text.Json.Serialization;
 using System.Collections.Generic;
 
 namespace Naty.Core.Models.V3
@@ -26,6 +27,7 @@ namespace Naty.Core.Models.V3
 
         /// <summary>Never populated by the API; use <see cref="CustomFields"/>.</summary>
         [Obsolete("The API returns 'customFields'. Use CustomFields instead.")]
+        [JsonIgnore]
         public IEnumerable<ContactExtraField> ExtraInfo { get; set; }
         public IEnumerable<ContactExtraField> ExternalCodes { get; set; }
         public IEnumerable<ContactTagRef> Tags { get; set; }

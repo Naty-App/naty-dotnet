@@ -1,4 +1,5 @@
 using System;
+using System.Text.Json.Serialization;
 using System.Collections.Generic;
 
 namespace Naty.Core.Models.V3
@@ -27,11 +28,11 @@ namespace Naty.Core.Models.V3
         public DateTime UpdatedAt { get; set; }
 
         // The API returns nested objects; these ids are derived from them (or can be set explicitly).
-        public Guid ContactId { get => _contactId ?? Contact?.Id ?? Guid.Empty; set => _contactId = value; }
-        public Guid? QueueId { get => _queueId ?? Queue?.Id; set => _queueId = value; }
-        public Guid? UserId { get => _userId ?? User?.Id; set => _userId = value; }
-        public Guid? WhatsappId { get => _whatsappId ?? Whatsapp?.Id; set => _whatsappId = value; }
-        public Guid? ChannelId { get => _channelId ?? Channel?.Id; set => _channelId = value; }
+        [JsonIgnore] public Guid ContactId { get => _contactId ?? Contact?.Id ?? Guid.Empty; set => _contactId = value; }
+        [JsonIgnore] public Guid? QueueId { get => _queueId ?? Queue?.Id; set => _queueId = value; }
+        [JsonIgnore] public Guid? UserId { get => _userId ?? User?.Id; set => _userId = value; }
+        [JsonIgnore] public Guid? WhatsappId { get => _whatsappId ?? Whatsapp?.Id; set => _whatsappId = value; }
+        [JsonIgnore] public Guid? ChannelId { get => _channelId ?? Channel?.Id; set => _channelId = value; }
     }
 
     public class TicketRef

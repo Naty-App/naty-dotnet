@@ -2,7 +2,9 @@ using Microsoft.Extensions.Logging;
 using Naty.Core.Interfaces;
 using Naty.Core.Models.V3;
 using Naty.Core.Services.V3.Interfaces;
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Naty.Core.Services.V3
@@ -32,11 +34,13 @@ namespace Naty.Core.Services.V3
 
         public Task<MetaTemplateInfo> CreateAsync(MetaTemplateCreateRequest request)
         {
+            EnsureSingleConnection(request);
             return _client.PostAsync<MetaTemplateCreateRequest, MetaTemplateInfo>("api/v3/meta/templates", request);
         }
 
         public Task<MetaTemplateInfo> CreateAsync(MetaTemplateCreateRequest request, string idempotencyKey)
         {
+            EnsureSingleConnection(request);
             var headers = string.IsNullOrEmpty(idempotencyKey)
                 ? null
                 : new Dictionary<string, string> { ["Idempotency-Key"] = idempotencyKey };
@@ -46,6 +50,27 @@ namespace Naty.Core.Services.V3
                 request,
                 headers);
         }
+
+        public Task<MetaTemplateBatchResult> CreateBatchAsync(MetaTemplateCreateRequest request, string idempotencyKey = null)
+        {
+            if (request == null) throw new ArgumentNullException(nameof(request));
+            if (request.ConnectionIds == null || !request.ConnectionIds.Any())
+                throw new ArgumentException("ConnectionIds must contain at least one connection.", nameof(request));
+            if (!string.IsNullOrEmpty(request.ConnectionId))
+                throw new ArgumentException("Set either ConnectionId or ConnectionIds, not both.", nameof(request));
+
+            return _client.PostAsync<MetaTemplateCreateRequest, MetaTemplateBatchResult>(
+                "api/v3/meta/templates", request, BuildIdempotencyHeaders(idempotencyKey));
+        }
+
+        private static void EnsureSingleConnection(MetaTemplateCreateRequest request)
+        {
+            if (request?.ConnectionIds != null && request.ConnectionIds.Any())
+                throw new ArgumentException("ConnectionIds creates several templates; use CreateBatchAsync.", nameof(request));
+        }
+
+        private static Dictionary<string, string> BuildIdempotencyHeaders(string idempotencyKey) =>
+            string.IsNullOrEmpty(idempotencyKey) ? null : new Dictionary<string, string> { ["Idempotency-Key"] = idempotencyKey };
 
         public Task<MetaTemplateInfo> UpdateAsync(string templateId, MetaTemplateUpdateRequest request)
         {

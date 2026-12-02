@@ -81,7 +81,7 @@ namespace Naty.Core.V3
         {
             var uri = BuildUri(path, queryParams);
             var envelope = await SendAndReadAsync<V3DataResponse<T>>(() => new HttpRequestMessage(HttpMethod.Get, uri));
-            return envelope.Data;
+            return envelope == null ? null : envelope.Data;
         }
 
         public Task<TEnvelope> GetEnvelopeAsync<TEnvelope>(string path, Dictionary<string, string> queryParams) where TEnvelope : class
@@ -94,6 +94,9 @@ namespace Naty.Core.V3
         {
             var uri = BuildUri(path, queryParams);
             var envelope = await SendAndReadAsync<V3PagedDataResponse<T>>(() => new HttpRequestMessage(HttpMethod.Get, uri));
+            if (envelope == null)
+                return new PaginatedResult<T> { Data = Array.Empty<T>() };
+
             return new PaginatedResult<T>
             {
                 Data = envelope.Data,
@@ -122,7 +125,7 @@ namespace Naty.Core.V3
                 ApplyHeaders(request, headers);
                 return request;
             });
-            return envelope.Data;
+            return envelope == null ? null : envelope.Data;
         }
 
         public Task PostAsync<TBody>(string path, TBody body)
@@ -134,14 +137,14 @@ namespace Naty.Core.V3
         {
             var envelope = await SendAndReadAsync<V3DataResponse<T>>(
                 () => new HttpRequestMessage(HttpMethod.Put, path) { Content = SerializeBody(body) });
-            return envelope.Data;
+            return envelope == null ? null : envelope.Data;
         }
 
         public async Task<T> PatchAsync<TBody, T>(string path, TBody body) where T : class
         {
             var envelope = await SendAndReadAsync<V3DataResponse<T>>(
                 () => new HttpRequestMessage(new HttpMethod("PATCH"), path) { Content = SerializeBody(body) });
-            return envelope.Data;
+            return envelope == null ? null : envelope.Data;
         }
 
         public Task PatchAsync<TBody>(string path, TBody body)
@@ -157,7 +160,7 @@ namespace Naty.Core.V3
         public async Task<T> DeleteAsync<T>(string path) where T : class
         {
             var envelope = await SendAndReadAsync<V3DataResponse<T>>(() => new HttpRequestMessage(HttpMethod.Delete, path));
-            return envelope.Data;
+            return envelope == null ? null : envelope.Data;
         }
 
         public Task<T> UploadAsync<T>(string path, IEnumerable<MediaUploadItem> items) where T : class
@@ -179,7 +182,7 @@ namespace Naty.Core.V3
                 }
                 return new HttpRequestMessage(HttpMethod.Post, path) { Content = multipart };
             }, retryable: false);
-            return envelope.Data;
+            return envelope == null ? null : envelope.Data;
         }
 
         public Task<T> GetRawAsync<T>(string path, Dictionary<string, string> queryParams) where T : class
@@ -259,6 +262,9 @@ namespace Naty.Core.V3
             using (var response = await SendWithRetryAsync(requestFactory, retryable))
             {
                 var json = await response.Content.ReadAsStringAsync();
+                if (string.IsNullOrWhiteSpace(json))
+                    return default;
+
                 return JsonSerializer.Deserialize<T>(json, DeserializeOptions);
             }
         }
@@ -346,11 +352,53 @@ namespace Naty.Core.V3
             if (statusCode == 429)
                 throw BuildRateLimitException(response, message);
 
-            var details = errorResponse?.Error?.Details?
-                .Select(d => new NatyApiErrorDetail(d.Field, d.Message))
-                .ToList();
+            var details = ParseDetails(errorResponse?.Error?.Details ?? default);
 
             throw new NatyApiV3Exception(statusCode, requestId, message, errorResponse?.Error?.Code, details);
+        }
+
+        /// <summary>Accepts both <c>[{field,message}]</c> and plain string entries.</summary>
+        private static List<NatyApiErrorDetail> ParseDetails(JsonElement details)
+        {
+            var result = new List<NatyApiErrorDetail>();
+            if (details.ValueKind != JsonValueKind.Array)
+                return result;
+
+            foreach (var item in details.EnumerateArray())
+            {
+                if (item.ValueKind == JsonValueKind.String)
+                {
+                    result.Add(new NatyApiErrorDetail(null, item.GetString()));
+                }
+                else if (item.ValueKind == JsonValueKind.Object)
+                {
+                    string field = item.TryGetProperty("field", out var f) && f.ValueKind == JsonValueKind.String ? f.GetString() : null;
+                    string msg = item.TryGetProperty("message", out var m) && m.ValueKind == JsonValueKind.String ? m.GetString() : item.GetRawText();
+                    result.Add(new NatyApiErrorDetail(field, msg));
+                }
+            }
+
+            return result;
+        }
+
+        /// <summary>Parses the JS Date string used by X-Rate-Limit-Reset, e.g. "Tue Jan 05 2027 10:00:00 GMT-0300 (Brasilia Standard Time)".</summary>
+        internal static bool TryParseResetHeader(string raw, out DateTime utc)
+        {
+            utc = default;
+            if (string.IsNullOrWhiteSpace(raw))
+                return false;
+
+            var text = System.Text.RegularExpressions.Regex.Replace(raw.Trim(), @"\s*\(.*\)\s*$", "");
+            text = System.Text.RegularExpressions.Regex.Replace(text, @"GMT([+-])(\d{2})(\d{2})", "GMT$1$2:$3");
+            if (DateTimeOffset.TryParseExact(text, "ddd MMM d yyyy HH:mm:ss 'GMT'zzz",
+                    CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var parsed)
+                || DateTimeOffset.TryParse(raw, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out parsed))
+            {
+                utc = parsed.UtcDateTime;
+                return true;
+            }
+
+            return false;
         }
 
         private static MaxRequestPerHourException BuildRateLimitException(HttpResponseMessage response, string message)
@@ -376,17 +424,9 @@ namespace Naty.Core.V3
             var reset = DateTime.UtcNow + retryAfter;
             if (response.Headers.TryGetValues("X-Rate-Limit-Reset", out var resetValues))
             {
-                // Sent as a JS Date string, e.g. "Tue Jan 05 2027 10:00:00 GMT+0000".
-                var raw = resetValues.FirstOrDefault();
-                if (raw != null && DateTime.TryParseExact(
-                        raw.Replace("GMT+0000", "GMT+00:00"),
-                        "ddd MMM dd yyyy HH:mm:ss 'GMT'zzz",
-                        CultureInfo.InvariantCulture,
-                        DateTimeStyles.AdjustToUniversal,
-                        out var parsed))
-                {
+                // Sent as a JS Date string, e.g. "Tue Jan 05 2027 10:00:00 GMT+0000 (Coordinated Universal Time)".
+                if (TryParseResetHeader(resetValues.FirstOrDefault(), out var parsed))
                     reset = parsed;
-                }
             }
 
             return new MaxRequestPerHourException(message, limit, remaining, reset, retryAfter);

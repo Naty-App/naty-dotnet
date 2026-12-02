@@ -1,4 +1,5 @@
 using System;
+using System.Text.Json.Serialization;
 
 namespace Naty.Core.Models.V3
 {
@@ -8,8 +9,11 @@ namespace Naty.Core.Models.V3
     /// </summary>
     public class MessageInfoV3
     {
-        public Guid Id { get; set; }
-        public Guid MessageId { get; set; }
+        private Guid? _id, _messageId;
+
+        /// <summary>Message id. List endpoints send <c>id</c>; POST /messages sends <c>messageId</c> - either fills both.</summary>
+        public Guid Id { get => _id ?? _messageId ?? Guid.Empty; set => _id = value; }
+        public Guid MessageId { get => _messageId ?? _id ?? Guid.Empty; set => _messageId = value; }
         public Guid? TicketId { get; set; }
         public string Body { get; set; }
         public bool FromMe { get; set; }
@@ -24,6 +28,7 @@ namespace Naty.Core.Models.V3
         public DateTime? Timestamp { get; set; }
 
         /// <summary>Never returned by the API; use <see cref="MediaUrl"/>.</summary>
+        [JsonIgnore]
         [Obsolete("The API returns 'mediaUrl'. Use MediaUrl instead.")]
         public string MediaKey { get; set; }
     }

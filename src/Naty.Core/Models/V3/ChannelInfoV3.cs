@@ -1,4 +1,5 @@
 using System;
+using System.Text.Json.Serialization;
 using System.Collections.Generic;
 
 namespace Naty.Core.Models.V3
@@ -14,6 +15,7 @@ namespace Naty.Core.Models.V3
 
         /// <summary>Alias of <see cref="Connections"/> kept for backward compatibility.</summary>
         [Obsolete("The API returns 'connections'. Use Connections instead.")]
+        [JsonIgnore]
         public IEnumerable<ChannelConnectionRef> Whatsapps
         {
             get => Connections;
