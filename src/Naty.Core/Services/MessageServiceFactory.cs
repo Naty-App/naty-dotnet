@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+using System.Threading;
+using Microsoft.Extensions.Logging;
 using Naty.Core.Enums;
 using Naty.Core.Interfaces;
 using Naty.Core.Models;
@@ -33,24 +34,24 @@ namespace Naty.Core.Services
             }
         }
 
-        public async Task<IEnumerable<MessageResponse>> SendAsync(MessageRequest request)
+        public async Task<IEnumerable<MessageResponse>> SendAsync(MessageRequest request, CancellationToken cancellationToken = default)
         {
-            return await _messageService.SendAsync(request);
+            return await _messageService.SendAsync(request, cancellationToken);
         }
 
-        public async Task<IEnumerable<MessageResponse>> SendAsync(MessageRequest request, IRequestOptions options)
+        public async Task<IEnumerable<MessageResponse>> SendAsync(MessageRequest request, IRequestOptions options, CancellationToken cancellationToken = default)
         {
-            return await _messageService.SendAsync(request, options);
+            return await _messageService.SendAsync(request, options, cancellationToken);
         }
 
-        public async Task<IEnumerable<MessagesResponse>> BulkSendAsync(IEnumerable<MessageRequest> request)
+        public async Task<IEnumerable<MessagesResponse>> BulkSendAsync(IEnumerable<MessageRequest> request, CancellationToken cancellationToken = default)
         {
-            return await _messageService.BulkSendAsync(request);
+            return await _messageService.BulkSendAsync(request, cancellationToken);
         }
 
-        public async Task<IEnumerable<MessagesResponse>> BulkSendAsync(IEnumerable<MessageRequest> request, IRequestOptions options)
+        public async Task<IEnumerable<MessagesResponse>> BulkSendAsync(IEnumerable<MessageRequest> request, IRequestOptions options, CancellationToken cancellationToken = default)
         {
-            return await _messageService.BulkSendAsync(request, options);
+            return await _messageService.BulkSendAsync(request, options, cancellationToken);
         }
     }
 }

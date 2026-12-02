@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+using System.Threading;
+using Microsoft.Extensions.Logging;
 using Naty.Core.Interfaces;
 using Naty.Core.Models;
 using Naty.Core.Services.Commons;
@@ -26,15 +27,15 @@ namespace Naty.Core.Services.V2
         }
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<WhatsappResponse>> ListAsync()
+        public async Task<IEnumerable<WhatsappResponse>> ListAsync(CancellationToken cancellationToken = default)
         {
-            return await ListAsync(DefaultRequestOptions);
+            return await ListAsync(DefaultRequestOptions, cancellationToken);
         }
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<WhatsappResponse>> ListAsync(IRequestOptions options)
+        public async Task<IEnumerable<WhatsappResponse>> ListAsync(IRequestOptions options, CancellationToken cancellationToken = default)
         {
-            var result = await ExecuteRequest(_client.ListWhatsappsAsync, options);
+            var result = await ExecuteRequestAsync(ct => _client.ListWhatsappsAsync(ct), options, cancellationToken);
 
             return result.Select(x => new WhatsappResponse
             {
@@ -46,17 +47,15 @@ namespace Naty.Core.Services.V2
         }
 
         /// <inheritdoc/>
-        public async Task<StartWhatsappResponse> StartConnectionAsync(Guid whatsappId)
+        public async Task<StartWhatsappResponse> StartConnectionAsync(Guid whatsappId, CancellationToken cancellationToken = default)
         {
-            return await StartConnectionAsync(whatsappId, DefaultRequestOptions);
+            return await StartConnectionAsync(whatsappId, DefaultRequestOptions, cancellationToken);
         }
 
         /// <inheritdoc/>
-        public async Task<StartWhatsappResponse> StartConnectionAsync(Guid whatsappId, IRequestOptions options)
+        public async Task<StartWhatsappResponse> StartConnectionAsync(Guid whatsappId, IRequestOptions options, CancellationToken cancellationToken = default)
         {
-            var result = await ExecuteRequest(_client.StartWhatsappConnectionAsync,
-                whatsappId,
-                options);
+            var result = await ExecuteRequestAsync((p, ct) => _client.StartWhatsappConnectionAsync(p, ct), whatsappId, options, cancellationToken);
 
             return new StartWhatsappResponse
             {

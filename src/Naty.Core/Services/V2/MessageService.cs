@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
 using Naty.Core.Consts;
 using Naty.Core.Interfaces;
 using Naty.Core.Models;
@@ -29,13 +29,13 @@ namespace Naty.Core.Services.V2
         }
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<MessageResponse>> SendAsync(MessageRequest request)
+        public async Task<IEnumerable<MessageResponse>> SendAsync(MessageRequest request, CancellationToken cancellationToken = default)
         {
-            return await SendAsync(request, DefaultRequestOptions);
+            return await SendAsync(request, DefaultRequestOptions, cancellationToken);
         }
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<MessageResponse>> SendAsync(MessageRequest request, IRequestOptions options)
+        public async Task<IEnumerable<MessageResponse>> SendAsync(MessageRequest request, IRequestOptions options, CancellationToken cancellationToken = default)
         {
             var sendMessageRequest = new SendMessageRequest
             {
@@ -48,15 +48,15 @@ namespace Naty.Core.Services.V2
                 switch (message)
                 {
                     case AudioMessage audioMessage:
-                        sendMessageRequest.AddMessage(await ProcessMediaMessageAsync(audioMessage, MediasType.Audio, options));
+                        sendMessageRequest.AddMessage(await ProcessMediaMessageAsync(audioMessage, MediasType.Audio, options, cancellationToken));
                         break;
 
                     case DocumentMessage documentMessage:
-                        sendMessageRequest.AddMessage(await ProcessMediaMessageAsync(documentMessage, MediasType.Document, options));
+                        sendMessageRequest.AddMessage(await ProcessMediaMessageAsync(documentMessage, MediasType.Document, options, cancellationToken));
                         break;
 
                     case ImageMessage imageMessage:
-                        sendMessageRequest.AddMessage(await ProcessMediaMessageAsync(imageMessage, MediasType.Image, options));
+                        sendMessageRequest.AddMessage(await ProcessMediaMessageAsync(imageMessage, MediasType.Image, options, cancellationToken));
                         break;
 
                     case TextMessage textMessage:
@@ -68,7 +68,7 @@ namespace Naty.Core.Services.V2
                 }
             }
 
-            var result = await ExecuteRequest(_client.SendMessageAsync, sendMessageRequest, options);
+            var result = await ExecuteRequestAsync((p, ct) => _client.SendMessageAsync(p, ct), sendMessageRequest, options, cancellationToken);
 
             return result.Select(x => new MessageResponse
             {
@@ -78,19 +78,19 @@ namespace Naty.Core.Services.V2
         }
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<MessagesResponse>> BulkSendAsync(IEnumerable<MessageRequest> request)
+        public async Task<IEnumerable<MessagesResponse>> BulkSendAsync(IEnumerable<MessageRequest> request, CancellationToken cancellationToken = default)
         {
-            return await BulkSendAsync(request, DefaultRequestOptions);
+            return await BulkSendAsync(request, DefaultRequestOptions, cancellationToken);
         }
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<MessagesResponse>> BulkSendAsync(IEnumerable<MessageRequest> request, IRequestOptions options)
+        public async Task<IEnumerable<MessagesResponse>> BulkSendAsync(IEnumerable<MessageRequest> request, IRequestOptions options, CancellationToken cancellationToken = default)
         {
             var result = new List<MessagesResponse>();
 
             foreach (var message in request)
             {
-                await SendAsync(message, options);
+                await SendAsync(message, options, cancellationToken);
                 Thread.Sleep(1000);
             }
 

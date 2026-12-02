@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+using System.Threading;
+using Microsoft.Extensions.Logging;
 using Naty.Core.Enums;
 using Naty.Core.Interfaces;
 using Naty.Core.Models;
@@ -33,14 +34,14 @@ namespace Naty.Core.Services
             }
         }
 
-        public async Task<IEnumerable<ChannelResult>> ListAsync()
+        public async Task<IEnumerable<ChannelResult>> ListAsync(CancellationToken cancellationToken = default)
         {
-            return await _channelService.ListAsync();
+            return await _channelService.ListAsync(cancellationToken);
         }
 
-        public async Task<IEnumerable<ChannelResult>> ListAsync(IRequestOptions options)
+        public async Task<IEnumerable<ChannelResult>> ListAsync(IRequestOptions options, CancellationToken cancellationToken = default)
         {
-            return await _channelService.ListAsync(options);
+            return await _channelService.ListAsync(options, cancellationToken);
         }
     }
 }

@@ -1,3 +1,4 @@
+using System.Threading;
 using Naty.Core.Interfaces;
 using Naty.Core.Models;
 using Naty.Core.Services.Interfaces;
@@ -15,12 +16,12 @@ namespace Naty.Core.Services.V2
             _client = client ?? throw new ArgumentNullException(nameof(client));
         }
 
-        public Task<LangchainConfigResponse> GetAsync() => _client.GetLangchainConfigAsync();
+        public Task<LangchainConfigResponse> GetAsync(CancellationToken cancellationToken = default) => _client.GetLangchainConfigAsync(cancellationToken);
 
-        public Task<LangchainConfigResponse> UpdateAsync(UpdateLangchainConfigRequest request)
+        public Task<LangchainConfigResponse> UpdateAsync(UpdateLangchainConfigRequest request, CancellationToken cancellationToken = default)
         {
             if (request == null) throw new ArgumentNullException(nameof(request));
-            return _client.UpdateLangchainConfigAsync(request);
+            return _client.UpdateLangchainConfigAsync(request, cancellationToken);
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using Naty.Core.Interfaces;
+using System.Threading;
+using Naty.Core.Interfaces;
 using Naty.Core.Models;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -15,7 +16,8 @@ namespace Naty.Core.Services.Interfaces
         /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
         /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
         /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
-        Task<IEnumerable<ChannelResult>> ListAsync();
+        /// <param name="cancellationToken">A token to cancel the operation.</param>
+        Task<IEnumerable<ChannelResult>> ListAsync(CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Lists all channel associated with the company with additional request options.
@@ -26,6 +28,7 @@ namespace Naty.Core.Services.Interfaces
         /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
         /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
         /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
-        Task<IEnumerable<ChannelResult>> ListAsync(IRequestOptions options);
+        /// <param name="cancellationToken">A token to cancel the operation.</param>
+        Task<IEnumerable<ChannelResult>> ListAsync(IRequestOptions options, CancellationToken cancellationToken = default);
     }
 }

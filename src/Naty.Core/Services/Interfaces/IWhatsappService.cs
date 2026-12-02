@@ -1,4 +1,5 @@
-﻿using Naty.Core.Interfaces;
+using System.Threading;
+using Naty.Core.Interfaces;
 using Naty.Core.Models;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -15,7 +16,8 @@ namespace Naty.Core.Services.Interfaces
         /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
         /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
         /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
-        Task<IEnumerable<WhatsappResponse>> ListAsync();
+        /// <param name="cancellationToken">A token to cancel the operation.</param>
+        Task<IEnumerable<WhatsappResponse>> ListAsync(CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Lists all WhatsApp connections available for the company with additional request options.
@@ -26,7 +28,8 @@ namespace Naty.Core.Services.Interfaces
         /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
         /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
         /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
-        Task<IEnumerable<WhatsappResponse>> ListAsync(IRequestOptions options);
+        /// <param name="cancellationToken">A token to cancel the operation.</param>
+        Task<IEnumerable<WhatsappResponse>> ListAsync(IRequestOptions options, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Starts a WhatsApp connection corresponding to the provided WhatsApp ID.
@@ -37,7 +40,8 @@ namespace Naty.Core.Services.Interfaces
         /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
         /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
         /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
-        Task<StartWhatsappResponse> StartConnectionAsync(System.Guid whatsappId);
+        /// <param name="cancellationToken">A token to cancel the operation.</param>
+        Task<StartWhatsappResponse> StartConnectionAsync(System.Guid whatsappId, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Starts a WhatsApp connection corresponding to the provided WhatsApp ID, with additional options for customization.
@@ -49,6 +53,7 @@ namespace Naty.Core.Services.Interfaces
         /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
         /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
         /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
-        Task<StartWhatsappResponse> StartConnectionAsync(System.Guid whatsappId, IRequestOptions options);
+        /// <param name="cancellationToken">A token to cancel the operation.</param>
+        Task<StartWhatsappResponse> StartConnectionAsync(System.Guid whatsappId, IRequestOptions options, CancellationToken cancellationToken = default);
     }
 }

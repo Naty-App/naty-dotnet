@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+using System.Threading;
+using Microsoft.Extensions.Logging;
 using Naty.Core.Exceptions;
 using Naty.Core.Interfaces;
 using Naty.Core.V2.Requests.Commons;
@@ -111,7 +112,7 @@ namespace Naty.Core.V2
             return result;
         }
 
-        private async Task<HttpResponseMessage> SendRequestAsync(HttpRequestMessage request)
+        private async Task<HttpResponseMessage> SendRequestAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             var stopwatch = Stopwatch.StartNew();
             try
@@ -120,7 +121,7 @@ namespace Naty.Core.V2
                     request.Method.Method,
                     request.RequestUri);
 
-                return await _httpClient.SendAsync(request);
+                return await _httpClient.SendAsync(request, cancellationToken);
             }
             finally
             {
@@ -133,12 +134,12 @@ namespace Naty.Core.V2
         }
 
         /// <summary>Sends the request and maps the V2 <c>Response&lt;T&gt;</c> wrapper, translating transport errors.</summary>
-        private async Task<Response<T>> ExecuteAsync<T>(HttpRequestMessage request) where T : class
+        private async Task<Response<T>> ExecuteAsync<T>(HttpRequestMessage request, CancellationToken cancellationToken) where T : class
         {
             try
             {
                 using (request)
-                using (var response = await SendRequestAsync(request))
+                using (var response = await SendRequestAsync(request, cancellationToken))
                 {
                     EnsureValidResponse(response);
 
@@ -151,7 +152,7 @@ namespace Naty.Core.V2
             }
         }
 
-        public async Task<Response<CreateCampaignResponse>> CreateCampaignAsync(CreateCampaignRequest campaign)
+        public async Task<Response<CreateCampaignResponse>> CreateCampaignAsync(CreateCampaignRequest campaign, CancellationToken cancellationToken = default)
         {
             var request = new HttpRequestMessage(HttpMethod.Post, "api/v2/campaigns");
             request.Content = new StringContent(JsonSerializer.Serialize(campaign, new JsonSerializerOptions
@@ -159,74 +160,74 @@ namespace Naty.Core.V2
                 DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
                 WriteIndented = true
             }), Encoding.UTF8, "application/json");
-            return await ExecuteAsync<CreateCampaignResponse>(request);
+            return await ExecuteAsync<CreateCampaignResponse>(request, cancellationToken);
         }
 
-        public async Task<Response<GetCampaignSummaryResponse[]>> GetCampaignSummaryAsync(Guid campaignId)
+        public async Task<Response<GetCampaignSummaryResponse[]>> GetCampaignSummaryAsync(Guid campaignId, CancellationToken cancellationToken = default)
         {
             var requestUri = "api/v2/campaigns/{campaignId}".Replace("{campaignId}", campaignId.ToString());
             var request = new HttpRequestMessage(HttpMethod.Get, requestUri);
 
-            return await ExecuteAsync<GetCampaignSummaryResponse[]>(request);
+            return await ExecuteAsync<GetCampaignSummaryResponse[]>(request, cancellationToken);
         }
 
-        public async Task<Response<ListChannelResponse[]>> ListChannelAsync()
+        public async Task<Response<ListChannelResponse[]>> ListChannelAsync(CancellationToken cancellationToken = default)
         {
             var request = new HttpRequestMessage(HttpMethod.Get, "api/v2/channels");
-            return await ExecuteAsync<ListChannelResponse[]>(request);
+            return await ExecuteAsync<ListChannelResponse[]>(request, cancellationToken);
         }
 
-        public async Task<Response<ListQueuesRequest[]>> ListQueuesAsync()
+        public async Task<Response<ListQueuesRequest[]>> ListQueuesAsync(CancellationToken cancellationToken = default)
         {
             var request = new HttpRequestMessage(HttpMethod.Get, "api/v2/queues");
-            return await ExecuteAsync<ListQueuesRequest[]>(request);
+            return await ExecuteAsync<ListQueuesRequest[]>(request, cancellationToken);
         }
 
-        public async Task<Response<ListUsersResponse[]>> ListUsersAsync()
+        public async Task<Response<ListUsersResponse[]>> ListUsersAsync(CancellationToken cancellationToken = default)
         {
             var request = new HttpRequestMessage(HttpMethod.Get, "api/v2/users");
-            return await ExecuteAsync<ListUsersResponse[]>(request);
+            return await ExecuteAsync<ListUsersResponse[]>(request, cancellationToken);
         }
 
-        public async Task<Response<ListWhatsappResponse[]>> ListWhatsappsAsync()
+        public async Task<Response<ListWhatsappResponse[]>> ListWhatsappsAsync(CancellationToken cancellationToken = default)
         {
             var request = new HttpRequestMessage(HttpMethod.Get, "api/v2/whatsapps");
-            return await ExecuteAsync<ListWhatsappResponse[]>(request);
+            return await ExecuteAsync<ListWhatsappResponse[]>(request, cancellationToken);
         }
 
-        public async Task<Response<StartCampaignResponse>> StartCampaignAsync(Guid campaignId)
+        public async Task<Response<StartCampaignResponse>> StartCampaignAsync(Guid campaignId, CancellationToken cancellationToken = default)
         {
             var requestUri = "api/v2/campaigns/{campaignId}/resume";
             requestUri = requestUri.Replace("{campaignId}", campaignId.ToString());
             var request = new HttpRequestMessage(new HttpMethod("PATCH"), requestUri);
 
-            return await ExecuteAsync<StartCampaignResponse>(request);
+            return await ExecuteAsync<StartCampaignResponse>(request, cancellationToken);
         }
 
-        public async Task<Response<SendMessageResponse[]>> SendMessageAsync(SendMessageRequest message)
+        public async Task<Response<SendMessageResponse[]>> SendMessageAsync(SendMessageRequest message, CancellationToken cancellationToken = default)
         {
             var request = new HttpRequestMessage(HttpMethod.Post, "api/v2/messages");
             request.Content = new StringContent(JsonSerializer.Serialize(message), Encoding.UTF8, "application/json");
-            return await ExecuteAsync<SendMessageResponse[]>(request);
+            return await ExecuteAsync<SendMessageResponse[]>(request, cancellationToken);
         }
 
-        public async Task<Response<SendMessageInstatlyResponse[]>> SendMessageInstatlyAsync(SendMessageInstatlyRequest message)
+        public async Task<Response<SendMessageInstatlyResponse[]>> SendMessageInstatlyAsync(SendMessageInstatlyRequest message, CancellationToken cancellationToken = default)
         {
             var request = new HttpRequestMessage(HttpMethod.Post, "api/v2/messages/instantly");
             request.Content = new StringContent(JsonSerializer.Serialize(message), Encoding.UTF8, "application/json");
-            return await ExecuteAsync<SendMessageInstatlyResponse[]>(request);
+            return await ExecuteAsync<SendMessageInstatlyResponse[]>(request, cancellationToken);
         }
 
-        public async Task<Response<SuspendCampaignResponse>> SuspendCampaignAsync(Guid campaignId)
+        public async Task<Response<SuspendCampaignResponse>> SuspendCampaignAsync(Guid campaignId, CancellationToken cancellationToken = default)
         {
             var requestUri = "api/v2/campaigns/{campaignId}/suspend";
             requestUri = requestUri.Replace("{campaignId}", campaignId.ToString());
             var request = new HttpRequestMessage(new HttpMethod("PATCH"), requestUri);
 
-            return await ExecuteAsync<SuspendCampaignResponse>(request);
+            return await ExecuteAsync<SuspendCampaignResponse>(request, cancellationToken);
         }
 
-        public async Task<Response<UploadMediasResponse>> UploadMedias(IEnumerable<UploadMediasRequest> medias)
+        public async Task<Response<UploadMediasResponse>> UploadMedias(IEnumerable<UploadMediasRequest> medias, CancellationToken cancellationToken = default)
         {
             using (var request = new HttpRequestMessage(HttpMethod.Post, "api/v2/medias"))
             {
@@ -236,14 +237,14 @@ namespace Naty.Core.V2
                     content.Add(new StreamContent(media.FileContent), "media", media.FileName);
                 }
                 request.Content = content;
-                var response = await SendRequestAsync(request);
+                var response = await SendRequestAsync(request, cancellationToken);
                 EnsureValidResponse(response);
 
                 return await ProcessResult<UploadMediasResponse>(response);
             }
         }
 
-        public async Task<Response<CreateCampaignInstantlyResponse>> CreateCampaignInstantlyAsync(CreateCampaignRequest campaign)
+        public async Task<Response<CreateCampaignInstantlyResponse>> CreateCampaignInstantlyAsync(CreateCampaignRequest campaign, CancellationToken cancellationToken = default)
         {
             var request = new HttpRequestMessage(HttpMethod.Post, "api/v2/campaigns/instantly");
             request.Content = new StringContent(JsonSerializer.Serialize(campaign, new JsonSerializerOptions
@@ -251,49 +252,49 @@ namespace Naty.Core.V2
                 DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
                 WriteIndented = true
             }), Encoding.UTF8, "application/json");
-            return await ExecuteAsync<CreateCampaignInstantlyResponse>(request);
+            return await ExecuteAsync<CreateCampaignInstantlyResponse>(request, cancellationToken);
         }
 
-        public async Task<Response<DeleteCampaignResponse>> DeleteCampaignAsync(Guid campaignId)
+        public async Task<Response<DeleteCampaignResponse>> DeleteCampaignAsync(Guid campaignId, CancellationToken cancellationToken = default)
         {
             var requestUri = "api/v2/campaigns/{campaignId}";
             requestUri = requestUri.Replace("{campaignId}", campaignId.ToString());
             var request = new HttpRequestMessage(HttpMethod.Delete, requestUri);
 
-            return await ExecuteAsync<DeleteCampaignResponse>(request);
+            return await ExecuteAsync<DeleteCampaignResponse>(request, cancellationToken);
         }
 
-        public async Task<Response<StartWhatsappResponse>> StartWhatsappConnectionAsync(Guid whatsappId)
+        public async Task<Response<StartWhatsappResponse>> StartWhatsappConnectionAsync(Guid whatsappId, CancellationToken cancellationToken = default)
         {
             var requestUri = "api/v2/whatsapps/start/{whatsappId}";
             requestUri = requestUri.Replace("{whatsappId}", whatsappId.ToString());
             var request = new HttpRequestMessage(new HttpMethod("PATCH"), requestUri);
 
-            return await ExecuteAsync<StartWhatsappResponse>(request);
+            return await ExecuteAsync<StartWhatsappResponse>(request, cancellationToken);
         }
 
-        public async Task<Naty.Core.Models.LangchainConfigResponse> GetLangchainConfigAsync()
+        public async Task<Naty.Core.Models.LangchainConfigResponse> GetLangchainConfigAsync(CancellationToken cancellationToken = default)
         {
             using (var request = new HttpRequestMessage(HttpMethod.Get, "api/v2/config"))
             {
-                return await SendRawAsync<Naty.Core.Models.LangchainConfigResponse>(request);
+                return await SendRawAsync<Naty.Core.Models.LangchainConfigResponse>(request, cancellationToken);
             }
         }
 
-        public async Task<Naty.Core.Models.LangchainConfigResponse> UpdateLangchainConfigAsync(Naty.Core.Models.UpdateLangchainConfigRequest config)
+        public async Task<Naty.Core.Models.LangchainConfigResponse> UpdateLangchainConfigAsync(Naty.Core.Models.UpdateLangchainConfigRequest config, CancellationToken cancellationToken = default)
         {
             using (var request = new HttpRequestMessage(HttpMethod.Put, "api/v2/config"))
             {
                 request.Content = new StringContent(JsonSerializer.Serialize(config, IgnoreNullOptions), Encoding.UTF8, "application/json");
-                return await SendRawAsync<Naty.Core.Models.LangchainConfigResponse>(request);
+                return await SendRawAsync<Naty.Core.Models.LangchainConfigResponse>(request, cancellationToken);
             }
         }
 
-        private async Task<T> SendRawAsync<T>(HttpRequestMessage request) where T : class
+        private async Task<T> SendRawAsync<T>(HttpRequestMessage request, CancellationToken cancellationToken) where T : class
         {
             try
             {
-                using (var response = await SendRequestAsync(request))
+                using (var response = await SendRequestAsync(request, cancellationToken))
                 {
                     var body = await response.Content.ReadAsStringAsync();
                     if (!response.IsSuccessStatusCode)

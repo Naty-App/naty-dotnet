@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+using System.Threading;
+using Microsoft.Extensions.Logging;
 using Naty.Core.Interfaces;
 using Naty.Core.Models;
 using Naty.Core.Services.Commons;
@@ -25,15 +26,15 @@ namespace Naty.Core.Services.V2
         }
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<UserInfo>> ListAsync()
+        public async Task<IEnumerable<UserInfo>> ListAsync(CancellationToken cancellationToken = default)
         {
-            return await ListAsync(DefaultRequestOptions);
+            return await ListAsync(DefaultRequestOptions, cancellationToken);
         }
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<UserInfo>> ListAsync(IRequestOptions options)
+        public async Task<IEnumerable<UserInfo>> ListAsync(IRequestOptions options, CancellationToken cancellationToken = default)
         {
-            var result = await ExecuteRequest(_client.ListUsersAsync, options);
+            var result = await ExecuteRequestAsync(ct => _client.ListUsersAsync(ct), options, cancellationToken);
 
             return result.Select(x => new UserInfo
             {

@@ -1,4 +1,5 @@
-﻿using Naty.Core.Interfaces;
+using System.Threading;
+using Naty.Core.Interfaces;
 using Naty.Core.Models;
 using System;
 using System.Collections.Generic;
@@ -17,7 +18,8 @@ namespace Naty.Core.Services.Interfaces
         /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
         /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
         /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
-        Task<CampaignResponse> CreateAsync(CampaignRequest request);
+        /// <param name="cancellationToken">A token to cancel the operation.</param>
+        Task<CampaignResponse> CreateAsync(CampaignRequest request, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Creates a new campaign based on the provided campaign request and additional options.
@@ -29,7 +31,8 @@ namespace Naty.Core.Services.Interfaces
         /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
         /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
         /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
-        Task<CampaignResponse> CreateAsync(CampaignRequest request, CampaignRequestOptions options);
+        /// <param name="cancellationToken">A token to cancel the operation.</param>
+        Task<CampaignResponse> CreateAsync(CampaignRequest request, CampaignRequestOptions options, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Retrieves a summary of the campaign corresponding to the provided campaign ID.
@@ -40,7 +43,8 @@ namespace Naty.Core.Services.Interfaces
         /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
         /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
         /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
-        Task<IEnumerable<CampaignSummaryResponse>> GetSummaryAsync(Guid campaignId);
+        /// <param name="cancellationToken">A token to cancel the operation.</param>
+        Task<IEnumerable<CampaignSummaryResponse>> GetSummaryAsync(Guid campaignId, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Retrieves a summary of the campaign corresponding to the provided campaign ID, with additional options for customization.
@@ -52,7 +56,8 @@ namespace Naty.Core.Services.Interfaces
         /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
         /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
         /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
-        Task<IEnumerable<CampaignSummaryResponse>> GetSummaryAsync(Guid campaignId, IRequestOptions options);
+        /// <param name="cancellationToken">A token to cancel the operation.</param>
+        Task<IEnumerable<CampaignSummaryResponse>> GetSummaryAsync(Guid campaignId, IRequestOptions options, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Starts a campaign corresponding to the provided campaign ID.
@@ -63,7 +68,8 @@ namespace Naty.Core.Services.Interfaces
         /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
         /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
         /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
-        Task<StartCampaignResponse> StartAsync(Guid campaignId);
+        /// <param name="cancellationToken">A token to cancel the operation.</param>
+        Task<StartCampaignResponse> StartAsync(Guid campaignId, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Starts a campaign corresponding to the provided campaign ID, with additional options for customization.
@@ -75,7 +81,8 @@ namespace Naty.Core.Services.Interfaces
         /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
         /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
         /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
-        Task<StartCampaignResponse> StartAsync(Guid campaignId, IRequestOptions options);
+        /// <param name="cancellationToken">A token to cancel the operation.</param>
+        Task<StartCampaignResponse> StartAsync(Guid campaignId, IRequestOptions options, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Suspends a campaign corresponding to the provided campaign ID.
@@ -86,7 +93,8 @@ namespace Naty.Core.Services.Interfaces
         /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
         /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
         /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
-        Task<SuspendCampaignResponse> SuspendAsync(Guid campaignId);
+        /// <param name="cancellationToken">A token to cancel the operation.</param>
+        Task<SuspendCampaignResponse> SuspendAsync(Guid campaignId, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Suspends a campaign corresponding to the provided campaign ID, with additional options for customization.
@@ -98,7 +106,8 @@ namespace Naty.Core.Services.Interfaces
         /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
         /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
         /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
-        Task<SuspendCampaignResponse> SuspendAsync(Guid campaignId, IRequestOptions options);
+        /// <param name="cancellationToken">A token to cancel the operation.</param>
+        Task<SuspendCampaignResponse> SuspendAsync(Guid campaignId, IRequestOptions options, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Creates a new campaign with instant delivery based on the provided campaign request.
@@ -109,7 +118,8 @@ namespace Naty.Core.Services.Interfaces
         /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
         /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
         /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
-        Task<CampaignResponse> CreateInstantlyAsync(CampaignRequest request);
+        /// <param name="cancellationToken">A token to cancel the operation.</param>
+        Task<CampaignResponse> CreateInstantlyAsync(CampaignRequest request, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Creates a new campaign with instant delivery based on the provided campaign request and additional options.
@@ -121,7 +131,8 @@ namespace Naty.Core.Services.Interfaces
         /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
         /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
         /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
-        Task<CampaignResponse> CreateInstantlyAsync(CampaignRequest request, CampaignRequestOptions options);
+        /// <param name="cancellationToken">A token to cancel the operation.</param>
+        Task<CampaignResponse> CreateInstantlyAsync(CampaignRequest request, CampaignRequestOptions options, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Deletes a campaign corresponding to the provided campaign ID.
@@ -132,7 +143,8 @@ namespace Naty.Core.Services.Interfaces
         /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
         /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
         /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
-        Task<DeleteCampaignResponse> DeleteAsync(Guid campaignId);
+        /// <param name="cancellationToken">A token to cancel the operation.</param>
+        Task<DeleteCampaignResponse> DeleteAsync(Guid campaignId, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Deletes a campaign corresponding to the provided campaign ID, with additional options for customization.
@@ -144,6 +156,7 @@ namespace Naty.Core.Services.Interfaces
         /// <exception cref="Naty.Core.Exceptions.NatyHttpRequestException">Thrown when the API request fails due to an HTTP error.</exception>
         /// <exception cref="Naty.Core.Exceptions.SlowDownException">Thrown when the API requests are being made too quickly.</exception>
         /// <exception cref="Naty.Core.Exceptions.NatyValidationException">Thrown when the request validation fails.</exception>
-        Task<DeleteCampaignResponse> DeleteAsync(Guid campaignId, IRequestOptions options);
+        /// <param name="cancellationToken">A token to cancel the operation.</param>
+        Task<DeleteCampaignResponse> DeleteAsync(Guid campaignId, IRequestOptions options, CancellationToken cancellationToken = default);
     }
 }

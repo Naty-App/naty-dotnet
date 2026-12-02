@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+using System.Threading;
+using Microsoft.Extensions.Logging;
 using Naty.Core.Consts;
 using Naty.Core.Interfaces;
 using Naty.Core.Models;
@@ -29,18 +30,18 @@ namespace Naty.Core.Services.V2
         }
 
         /// <inheritdoc/>
-        public async Task<CampaignResponse> CreateAsync(CampaignRequest request)
+        public async Task<CampaignResponse> CreateAsync(CampaignRequest request, CancellationToken cancellationToken = default)
         {
             return await CreateAsync(request, new CampaignRequestOptions
             {
                 RetryAttempt = _settings.Retry,
                 MinMsgInterval = _settings.MinMsgInterval,
                 MaxMsgInterval = _settings.MaxMsgInterval,
-            });
+            }, cancellationToken);
         }
 
         /// <inheritdoc/>
-        public async Task<CampaignResponse> CreateAsync(CampaignRequest request, CampaignRequestOptions options)
+        public async Task<CampaignResponse> CreateAsync(CampaignRequest request, CampaignRequestOptions options, CancellationToken cancellationToken = default)
         {
             var createCampaignRequest = new CreateCampaignRequest
             {
@@ -60,17 +61,14 @@ namespace Naty.Core.Services.V2
 
             if (request.GlobalMedia != null)
             {
-                var uploadResult = await ExecuteRequest(
-                   _client.UploadMedias,
-                   new List<UploadMediasRequest>
+                var uploadResult = await ExecuteRequestAsync((p, ct) => _client.UploadMedias(p, ct), new List<UploadMediasRequest>
                    {
                         new UploadMediasRequest
                         {
                             FileContent = request.GlobalMedia.FileContent,
                             FileName = request.GlobalMedia.Filename,
                         }
-                   },
-                   options);
+                   }, options, cancellationToken);
 
                 createCampaignRequest.GlobalMediaKey = uploadResult.MediaKeys.First();
                 createCampaignRequest.GlobalMediaType = request.GlobalMediaType;
@@ -81,15 +79,15 @@ namespace Naty.Core.Services.V2
                 switch (message)
                 {
                     case AudioMessage audioMessage:
-                        createCampaignRequest.AddMessage(await ProcessMediaMessageAsync(audioMessage, MediasType.Audio, options));
+                        createCampaignRequest.AddMessage(await ProcessMediaMessageAsync(audioMessage, MediasType.Audio, options, cancellationToken));
                         break;
 
                     case DocumentMessage documentMessage:
-                        createCampaignRequest.AddMessage(await ProcessMediaMessageAsync(documentMessage, MediasType.Document, options));
+                        createCampaignRequest.AddMessage(await ProcessMediaMessageAsync(documentMessage, MediasType.Document, options, cancellationToken));
                         break;
 
                     case ImageMessage imageMessage:
-                        createCampaignRequest.AddMessage(await ProcessMediaMessageAsync(imageMessage, MediasType.Image, options));
+                        createCampaignRequest.AddMessage(await ProcessMediaMessageAsync(imageMessage, MediasType.Image, options, cancellationToken));
                         break;
 
                     case TextMessage textMessage:
@@ -101,7 +99,7 @@ namespace Naty.Core.Services.V2
                 }
             }
 
-            var result = await ExecuteRequest(_client.CreateCampaignAsync, createCampaignRequest, options);
+            var result = await ExecuteRequestAsync((p, ct) => _client.CreateCampaignAsync(p, ct), createCampaignRequest, options, cancellationToken);
 
             return new CampaignResponse
             {
@@ -112,17 +110,15 @@ namespace Naty.Core.Services.V2
         }
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<CampaignSummaryResponse>> GetSummaryAsync(Guid campaignId)
+        public async Task<IEnumerable<CampaignSummaryResponse>> GetSummaryAsync(Guid campaignId, CancellationToken cancellationToken = default)
         {
-            return await GetSummaryAsync(campaignId, DefaultRequestOptions);
+            return await GetSummaryAsync(campaignId, DefaultRequestOptions, cancellationToken);
         }
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<CampaignSummaryResponse>> GetSummaryAsync(Guid campaignId, IRequestOptions options)
+        public async Task<IEnumerable<CampaignSummaryResponse>> GetSummaryAsync(Guid campaignId, IRequestOptions options, CancellationToken cancellationToken = default)
         {
-            var result = await ExecuteRequest(_client.GetCampaignSummaryAsync,
-            campaignId,
-            options);
+            var result = await ExecuteRequestAsync((p, ct) => _client.GetCampaignSummaryAsync(p, ct), campaignId, options, cancellationToken);
 
             return result.Select(x => new CampaignSummaryResponse
             {
@@ -141,17 +137,15 @@ namespace Naty.Core.Services.V2
         }
 
         /// <inheritdoc/>
-        public async Task<StartCampaignResponse> StartAsync(Guid campaignId)
+        public async Task<StartCampaignResponse> StartAsync(Guid campaignId, CancellationToken cancellationToken = default)
         {
-            return await StartAsync(campaignId, DefaultRequestOptions);
+            return await StartAsync(campaignId, DefaultRequestOptions, cancellationToken);
         }
 
         /// <inheritdoc/>
-        public async Task<StartCampaignResponse> StartAsync(Guid campaignId, IRequestOptions options)
+        public async Task<StartCampaignResponse> StartAsync(Guid campaignId, IRequestOptions options, CancellationToken cancellationToken = default)
         {
-            var result = await ExecuteRequest(_client.StartCampaignAsync,
-                campaignId,
-                options);
+            var result = await ExecuteRequestAsync((p, ct) => _client.StartCampaignAsync(p, ct), campaignId, options, cancellationToken);
 
             return new StartCampaignResponse()
             {
@@ -175,17 +169,15 @@ namespace Naty.Core.Services.V2
         }
 
         /// <inheritdoc/>
-        public async Task<SuspendCampaignResponse> SuspendAsync(Guid campaignId)
+        public async Task<SuspendCampaignResponse> SuspendAsync(Guid campaignId, CancellationToken cancellationToken = default)
         {
-            return await SuspendAsync(campaignId, DefaultRequestOptions);
+            return await SuspendAsync(campaignId, DefaultRequestOptions, cancellationToken);
         }
 
         /// <inheritdoc/>
-        public async Task<SuspendCampaignResponse> SuspendAsync(Guid campaignId, IRequestOptions options)
+        public async Task<SuspendCampaignResponse> SuspendAsync(Guid campaignId, IRequestOptions options, CancellationToken cancellationToken = default)
         {
-            var result = await ExecuteRequest(_client.SuspendCampaignAsync,
-                    campaignId,
-                    options);
+            var result = await ExecuteRequestAsync((p, ct) => _client.SuspendCampaignAsync(p, ct), campaignId, options, cancellationToken);
 
             return new SuspendCampaignResponse
             {
@@ -196,18 +188,18 @@ namespace Naty.Core.Services.V2
         }
 
         /// <inheritdoc/>
-        public async Task<CampaignResponse> CreateInstantlyAsync(CampaignRequest request)
+        public async Task<CampaignResponse> CreateInstantlyAsync(CampaignRequest request, CancellationToken cancellationToken = default)
         {
             return await CreateInstantlyAsync(request, new CampaignRequestOptions
             {
                 RetryAttempt = _settings.Retry,
                 MinMsgInterval = _settings.MinMsgInterval,
                 MaxMsgInterval = _settings.MaxMsgInterval,
-            });
+            }, cancellationToken);
         }
 
         /// <inheritdoc/>
-        public async Task<CampaignResponse> CreateInstantlyAsync(CampaignRequest request, CampaignRequestOptions options)
+        public async Task<CampaignResponse> CreateInstantlyAsync(CampaignRequest request, CampaignRequestOptions options, CancellationToken cancellationToken = default)
         {
             var createCampaignRequest = new CreateCampaignRequest
             {
@@ -227,17 +219,14 @@ namespace Naty.Core.Services.V2
 
             if (request.GlobalMedia != null)
             {
-                var uploadResult = await ExecuteRequest(
-                   _client.UploadMedias,
-                   new List<UploadMediasRequest>
+                var uploadResult = await ExecuteRequestAsync((p, ct) => _client.UploadMedias(p, ct), new List<UploadMediasRequest>
                    {
                         new UploadMediasRequest
                         {
                             FileContent = request.GlobalMedia.FileContent,
                             FileName = request.GlobalMedia.Filename,
                         }
-                   },
-                   options);
+                   }, options, cancellationToken);
 
                 createCampaignRequest.GlobalMediaKey = uploadResult.MediaKeys.First();
                 createCampaignRequest.GlobalMediaType = request.GlobalMediaType;
@@ -248,15 +237,15 @@ namespace Naty.Core.Services.V2
                 switch (message)
                 {
                     case AudioMessage audioMessage:
-                        createCampaignRequest.AddMessage(await ProcessMediaMessageAsync(audioMessage, MediasType.Audio, options));
+                        createCampaignRequest.AddMessage(await ProcessMediaMessageAsync(audioMessage, MediasType.Audio, options, cancellationToken));
                         break;
 
                     case DocumentMessage documentMessage:
-                        createCampaignRequest.AddMessage(await ProcessMediaMessageAsync(documentMessage, MediasType.Document, options));
+                        createCampaignRequest.AddMessage(await ProcessMediaMessageAsync(documentMessage, MediasType.Document, options, cancellationToken));
                         break;
 
                     case ImageMessage imageMessage:
-                        createCampaignRequest.AddMessage(await ProcessMediaMessageAsync(imageMessage, MediasType.Image, options));
+                        createCampaignRequest.AddMessage(await ProcessMediaMessageAsync(imageMessage, MediasType.Image, options, cancellationToken));
                         break;
 
                     case TextMessage textMessage:
@@ -268,7 +257,7 @@ namespace Naty.Core.Services.V2
                 }
             }
 
-            var result = await ExecuteRequest(_client.CreateCampaignInstantlyAsync, createCampaignRequest, options);
+            var result = await ExecuteRequestAsync((p, ct) => _client.CreateCampaignInstantlyAsync(p, ct), createCampaignRequest, options, cancellationToken);
 
             return new CampaignResponse
             {
@@ -279,17 +268,15 @@ namespace Naty.Core.Services.V2
         }
 
         /// <inheritdoc/>
-        public async Task<DeleteCampaignResponse> DeleteAsync(Guid campaignId)
+        public async Task<DeleteCampaignResponse> DeleteAsync(Guid campaignId, CancellationToken cancellationToken = default)
         {
-            return await DeleteAsync(campaignId, DefaultRequestOptions);
+            return await DeleteAsync(campaignId, DefaultRequestOptions, cancellationToken);
         }
 
         /// <inheritdoc/>
-        public async Task<DeleteCampaignResponse> DeleteAsync(Guid campaignId, IRequestOptions options)
+        public async Task<DeleteCampaignResponse> DeleteAsync(Guid campaignId, IRequestOptions options, CancellationToken cancellationToken = default)
         {
-            var result = await ExecuteRequest(_client.DeleteCampaignAsync,
-                campaignId,
-                options);
+            var result = await ExecuteRequestAsync((p, ct) => _client.DeleteCampaignAsync(p, ct), campaignId, options, cancellationToken);
 
             return new DeleteCampaignResponse
             {

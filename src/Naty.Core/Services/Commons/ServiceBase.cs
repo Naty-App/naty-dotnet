@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
 using Naty.Core.Exceptions;
 using Naty.Core.Extensions;
 using Naty.Core.Interfaces;
@@ -11,6 +11,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Runtime;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Naty.Core.Services.Commons
@@ -44,10 +45,11 @@ namespace Naty.Core.Services.Commons
             };
         }
 
-        protected async Task<TResult> ExecuteRequest<TParam, TResult>(
-            Func<TParam, Task<Response<TResult>>> taskFunc,
+        protected async Task<TResult> ExecuteRequestAsync<TParam, TResult>(
+            Func<TParam, CancellationToken, Task<Response<TResult>>> taskFunc,
             TParam parameter,
-            IRequestOptions options)
+            IRequestOptions options,
+            CancellationToken cancellationToken = default)
             where TResult : class
         {
             int attempt = 0;
@@ -55,7 +57,7 @@ namespace Naty.Core.Services.Commons
             {
                 try
                 {
-                    var response = await taskFunc(parameter);
+                    var response = await taskFunc(parameter, cancellationToken);
                     if (response.Succeed)
                     {
                         return response.Data;
@@ -82,7 +84,7 @@ namespace Naty.Core.Services.Commons
                     int retryDelay = 15000;
                     attempt++;
                     _logger?.LogWarning("Retry attempt {Attempt} failed: {Message}. Retrying in {DelayMs}ms...", attempt, sdEx.Message, retryDelay);
-                    await Task.Delay(retryDelay);
+                    await Task.Delay(retryDelay, cancellationToken);
                 }
                 catch (Exception)
                 {
@@ -91,9 +93,10 @@ namespace Naty.Core.Services.Commons
             }
         }
 
-        protected async Task<TResult> ExecuteRequest<TResult>(
-            Func<Task<Response<TResult>>> taskFunc,
-            IRequestOptions options)
+        protected async Task<TResult> ExecuteRequestAsync<TResult>(
+            Func<CancellationToken, Task<Response<TResult>>> taskFunc,
+            IRequestOptions options,
+            CancellationToken cancellationToken = default)
             where TResult : class
         {
             int attempt = 0;
@@ -101,7 +104,7 @@ namespace Naty.Core.Services.Commons
             {
                 try
                 {
-                    var response = await taskFunc();
+                    var response = await taskFunc(cancellationToken);
 
                     // If we have data, return it regardless of the Succeed flag
                     // This handles cases where the API returns data but marks Succeed as false
@@ -142,7 +145,7 @@ namespace Naty.Core.Services.Commons
                     int retryDelay = 15000;
                     attempt++;
                     _logger?.LogWarning("Retry attempt {Attempt} failed: {Message}. Retrying in {DelayMs}ms...", attempt, sdEx.Message, retryDelay);
-                    await Task.Delay(retryDelay);
+                    await Task.Delay(retryDelay, cancellationToken);
                 }
                 catch (Exception)
                 {
@@ -151,13 +154,31 @@ namespace Naty.Core.Services.Commons
             }
         }
 
+        protected Task<TResult> ExecuteRequest<TParam, TResult>(
+            Func<TParam, Task<Response<TResult>>> taskFunc,
+            TParam parameter,
+            IRequestOptions options)
+            where TResult : class
+        {
+            return ExecuteRequestAsync<TParam, TResult>((p, _) => taskFunc(p), parameter, options);
+        }
+
+        protected Task<TResult> ExecuteRequest<TResult>(
+            Func<Task<Response<TResult>>> taskFunc,
+            IRequestOptions options)
+            where TResult : class
+        {
+            return ExecuteRequestAsync<TResult>(_ => taskFunc(), options);
+        }
+
         protected async Task<MessageItem> ProcessMediaMessageAsync(
             dynamic mediaMessage,
             string mediaType,
-            IRequestOptions options)
+            IRequestOptions options,
+            CancellationToken cancellationToken = default)
         {
-            var uploadResult = await ExecuteRequest(
-                _client.UploadMedias,
+            var uploadResult = await ExecuteRequestAsync(
+                (p, ct) => _client.UploadMedias(p, ct),
                 new List<UploadMediasRequest>
                 {
             new UploadMediasRequest
@@ -166,7 +187,8 @@ namespace Naty.Core.Services.Commons
                 FileName = mediaMessage.Media.Filename,
             }
                 },
-                options);
+                options,
+                cancellationToken);
 
             var messageRequest = CreateMessageRequest(mediaMessage);
             messageRequest.MediaKey = uploadResult.MediaKeys.First();
