@@ -38,6 +38,13 @@ namespace Naty.Core.Services.Inside
                 new AuthenticationHeaderValue("Bearer", token);
         }
 
+        /// <summary>Uses a caller-supplied <see cref="HttpClient"/> (e.g. from IHttpClientFactory). BaseAddress and Authorization must already be configured.</summary>
+        public InsideIntegrationService(HttpClient httpClient, ILogger<InsideIntegrationService> logger = null)
+        {
+            _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
+            _logger = logger;
+        }
+
         public Task<IEnumerable<InsideTemplateInfo>> ListTemplatesAsync(InsideTemplateListRequest request)
         {
             return PostMultipartAsync<IEnumerable<InsideTemplateInfo>>(
