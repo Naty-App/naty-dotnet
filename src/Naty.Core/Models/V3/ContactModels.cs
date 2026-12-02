@@ -46,6 +46,12 @@ namespace Naty.Core.Models.V3
     {
         public string Name { get; set; }
         public string Value { get; set; }
+
+        /// <summary>Custom fields only: id of the field definition (alternative to <see cref="Name"/>).</summary>
+        public Guid? DefinitionId { get; set; }
+
+        /// <summary>Custom fields only: key of the field definition (alternative to <see cref="Name"/>).</summary>
+        public string Key { get; set; }
     }
 
     public class ContactRequest

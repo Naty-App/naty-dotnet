@@ -133,6 +133,25 @@ namespace Naty.Core.Tests.Http
             json.Should().NotContain("ContactId");
         }
 
+        [Fact]
+        public async Task ContactRequest_CustomFieldByDefinitionId_SerializesWithoutNulls()
+        {
+            var def = Guid.NewGuid();
+            var h = new StubHandler().Enqueue("{\"data\":{}}", HttpStatusCode.Created);
+
+            await new ContactService(Http(h)).CreateAsync(new ContactRequest
+            {
+                Name = "Ana",
+                Number = "5511999999999",
+                CustomFields = new[] { new ContactExtraField { DefinitionId = def, Value = "123" } },
+                ExternalCodes = new[] { new ContactExtraField { Name = "erp", Value = "9" } },
+            });
+
+            h.Last.Body.Should().Contain($"\"customFields\":[{{\"value\":\"123\",\"definitionId\":\"{def}\"}}]")
+                .And.Contain("\"externalCodes\":[{\"name\":\"erp\",\"value\":\"9\"}]")
+                .And.NotContain("null");
+        }
+
         // ---- Meta templates (batch + new fields) ----
 
         private const string Conn1 = "11111111-1111-4111-8111-111111111111";
